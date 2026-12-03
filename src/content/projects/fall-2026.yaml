@@ -259,13 +259,13 @@ blocks:
     details:
       - label: 'Area:'
         content: AI and machine learning for math
-      - label: 'Project Leader:'
-        content: Henry Kvinge <hjk3@uw.edu>
+      - label: 'Project Leaders:'
+        content: Henry Kvinge <hjk3@uw.edu>, William Tran
       - label: 'Graduate mentors:'
         content: Michael R. Zeng <zengrf@uw.edu>, Junaid Hasan <junaid01@uw.edu>, Treanungkur Mal, Ron Cherny
       - label: 'Student members:'
         content: James Kwong, Emily Meng, Bhargava Perumalla, Onkit Samanta, Allen (Ailun) Shen, Yash Pratik Solanki,
-          Mayee Sun, William Tran, Xuanyu Yang, Billy (Yinqi) Zhao
+          Mayee Sun, Xuanyu Yang, Billy (Yinqi) Zhao
       - label: 'Schedule:'
         content: 'First meeting: Wednesday, October 7, 4 p.m.'
       - label: 'Start here:'
