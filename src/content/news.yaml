@@ -1,4 +1,20 @@
 # Dates refer to the news, not the related conference session. Newest first.
+- id: fall-2026-final-presentations
+  date: 2026-12-08
+  title: Fall 2026 final presentations
+  summary: >-
+    Join us on Wednesday, December 9, from 4:00 to 5:30 p.m. in Odegaard Library, Room 136,
+    to hear from all 14 Math AI Lab project teams. Everyone is welcome! Food and drinks provided.
+  image:
+    src: /photos/fall-2026-final-presentations-preview.png
+    alt: Fall 2026 final presentations poster listing the projects, team leads, and research highlights
+    width: 960
+    height: 1200
+  links:
+    - label: Full-size poster
+      url: /photos/fall-2026-final-presentations.png
+    - label: Fall 2026 projects
+      url: /projects/fall-2026/
 - id: theoremsearch-neurips-2026
   date: 2026-09-24
   title: TheoremSearch accepted to NeurIPS 2026

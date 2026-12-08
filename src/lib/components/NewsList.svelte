@@ -25,6 +25,7 @@
 	{#if item.image}
 		<img
 			class={className}
+			class:portrait={item.image.height > item.image.width}
 			src={sitePath(item.image.src)}
 			alt={item.image.alt}
 			width={item.image.width}
@@ -47,7 +48,14 @@
 		{#if preview}
 			<div class="news-layout">
 				<article class="lead">
-					{@render photo(lead, 'lead-image')}
+					{#if lead.image && lead.links[0]}
+						{@const url = lead.links[0].url}
+						<a href={url.startsWith('/') ? sitePath(url) : url}>
+							{@render photo(lead, 'lead-image')}
+						</a>
+					{:else}
+						{@render photo(lead, 'lead-image')}
+					{/if}
 					<h3>{lead.title}</h3>
 					<p class="clamp">{lead.summary}</p>
 					<a class="read-more" href={sitePath(`/news#${lead.id}`)}>Read more<span class="sr-only">: {lead.title}</span> →</a>
@@ -170,6 +178,10 @@
 
 	.full .thumb {
 		aspect-ratio: 16 / 10;
+	}
+
+	img.portrait {
+		object-fit: contain;
 	}
 
 	time {

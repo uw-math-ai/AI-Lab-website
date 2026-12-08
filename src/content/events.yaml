@@ -5,8 +5,19 @@
   endTime: 17:30
   location: OUG 136
   type: Lab event
-  abstract: Fall 2026 project teams present their work.
+  abstract: >-
+    Come hear what our 14 project teams have been working on this fall and meet the students
+    and mentors behind the projects! Everyone is welcome, including students interested in
+    joining the lab next quarter. Food and drinks provided.
+  photos:
+    - src: /photos/fall-2026-final-presentations-preview.png
+      alt: Fall 2026 final presentations poster listing the projects, team leads, and research highlights
+      caption: Fall 2026 final presentations, December 9, Odegaard Library, Room 136
+      width: 960
+      height: 1200
   links:
+    - label: Full-size poster
+      url: /photos/fall-2026-final-presentations.png
     - label: Fall 2026 projects
       url: /projects/fall-2026
 - title: Fall 2026 social event

@@ -218,6 +218,20 @@ test('dated news and its links render on the News page', async () => {
 	}
 });
 
+test('the Fall 2026 announcement and calendar entry share the full presentation poster', async () => {
+	const events = parseYaml(await readFile('src/content/events.yaml', 'utf8'));
+	const presentations = events.filter((event) => event.date === '2026-12-09' && event.title === 'Fall 2026 final presentations');
+	assert.equal(presentations.length, 1);
+	const poster = '/photos/fall-2026-final-presentations.png';
+	const preview = presentations[0].photos[0].src;
+	assert.ok(presentations[0].links.some((link) => link.url === poster));
+	const page = parseHtml(await readFile('build/news/index.html', 'utf8'));
+	const card = all(page, (node) => attr(node, 'id') === 'fall-2026-final-presentations')[0];
+	assert.ok(all(card, (node) => attr(node, 'src')?.endsWith(preview.slice(1))).length);
+	assert.ok(all(card, (node) => attr(node, 'href')?.endsWith(poster.slice(1))).length);
+	for (const path of [preview, poster]) await readFile('build' + path);
+});
+
 test('StabilizerBench moves to conference papers without duplication', async () => {
 	const sections = parseYaml(await readFile('src/content/research.yaml', 'utf8'));
 	const papers = sections.flatMap((section) => section.items);

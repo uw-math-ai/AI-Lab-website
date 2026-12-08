@@ -287,9 +287,10 @@ test('the combined feed orders news, posts, and completed events without losing 
   const { timeline, matchesUpdate } = await server.ssrLoadModule('/src/lib/updates.ts');
   const now = Date.parse('2026-10-27T20:00:00Z');
   const post = { id: 'test', title: 'A research note', summary: 'Exact computations', tags: ['Algebra'], author: { name: 'Author' }, published_at: now - 1 };
-  const items = timeline(labNews, labEvents, [post], now);
+  const newsAtDate = labNews.filter(item => Date.parse(item.date + 'T12:00:00Z') <= now);
+  const items = timeline(newsAtDate, labEvents, [post], now);
   assert.equal(items[0].kind, 'blog');
-  assert.equal(items.filter(item => item.kind === 'news').length, labNews.length);
+  assert.equal(items.filter(item => item.kind === 'news').length, newsAtDate.length);
   assert.equal(items.filter(item => item.kind === 'events').length, labEvents.filter(event => eventRange(event).end < now).length);
   assert.equal(new Set(items.map(item => item.id)).size, items.length);
   assert.deepEqual(items.map(item => item.timestamp), items.map(item => item.timestamp).toSorted((a,b) => b-a));

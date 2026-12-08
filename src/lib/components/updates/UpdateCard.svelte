@@ -19,7 +19,7 @@
       {:else if item.kind === 'blog'}<p>{item.post.summary}</p><div class="post-byline"><span>{item.post.author.name}</span><a href={postPath(item.post.slug)}>Read post <span aria-hidden="true">→</span></a></div>{#if item.post.tags.length}<div class="post-topics">{item.post.tags.join(' · ')}</div>{/if}
       {:else}{#if item.event.speaker}<p class="speaker">{item.event.speaker}</p>{/if}<p class="event-meta">{[timeRange(item.event), item.event.location].filter(Boolean).join(' · ')}</p><EventDetails event={item.event} />{/if}
     </div>
-    {#if image}<a class="update-image" href={href ? link(href) : '#' + item.id} tabindex="-1"><img src={image.src.startsWith('/') ? sitePath(image.src) : image.src} alt={image.alt} loading="lazy" decoding="async" /></a>{/if}
+    {#if image}<a class="update-image" class:portrait={item.kind === 'news' && item.news.image && item.news.image.height > item.news.image.width} href={href ? link(href) : '#' + item.id} tabindex="-1"><img src={image.src.startsWith('/') ? sitePath(image.src) : image.src} alt={image.alt} loading="lazy" decoding="async" /></a>{/if}
   </div>
 </article>
 <style>
@@ -36,5 +36,6 @@
   .update-links a,.post-byline a { color: var(--purple); font-weight: 600; } .post-byline { justify-content: space-between; }
   .post-topics { color: var(--muted); font: .78rem/1.6 var(--font-sans); margin-top: .65rem; }
   .update-image { align-self: start; display: block; } .update-image img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; display: block; }
+  .update-image.portrait img { aspect-ratio: auto; }
   @media(max-width:600px) { .update-content.illustrated { grid-template-columns: 1fr; gap: 1rem; } .update-image { grid-row: 1; } .update-image img { aspect-ratio: 16/9; } h3 { font-size: 1.55rem; } p { font-size: 1.04rem; } .update-card { padding: 1.5rem 0; } }
 </style>
