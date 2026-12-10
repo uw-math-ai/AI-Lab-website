@@ -42,10 +42,6 @@ blocks:
           We study how mathematicians can guide AI toward proofs that are correct, insightful, and useful. Our mathematical setting is inverse problems on finite weighted graphs: what can observations of a random walk or a discrete evolution equation reveal about the hidden network and its parameters?
 
           The project combines mathematical investigation with reproducible studies of AI-assisted research. For the same problem, we look into both mathematical approach and AI-assisted machine learning method. We will develop examples, test conjectures, examine proof attempts, and record which computational tools and human interventions help.
-      - label: 'Suggested references:'
-        content: |-
-          1. Sections 2.7 and 2.8 of the book ["The Calderón Problem: An Introduction"](https://bookstore.ams.org/GSM/253) by Feldman, Salo, and Uhlmann. Basic real analysis knowledge may be required to follow these sections directly.
-          2. Introduction section of the core research paper ["The Calderón problem with partial data"](https://annals.math.princeton.edu/wp-content/uploads/annals-v165-n2-p05.pdf) by Kenig, Sjöstrand, and Uhlmann.
   - type: project
     title: 'Mathematical Taste: Recognizing Progress Beyond Generation'
     id: mathematical-taste-recognizing-progress-beyond-generation
