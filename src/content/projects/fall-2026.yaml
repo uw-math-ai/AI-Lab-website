@@ -38,11 +38,10 @@ blocks:
       - label: 'Student members:'
         content: Annie Feng, Kevin Wei, Kushal Kothapalli, Shiqi Yang, Harrison Bruechert
       - label: 'Abstract:'
-        content: This project explores AI-assisted mathematical discovery in inverse boundary problems, focusing
-          on the partial data Calderón problem. We will develop and evaluate AI workflows to analyze existing proofs,
-          identify obstacles, and propose new lemmas and proof strategies, with experts reviewing mathematical claims.
-          The project aims to advance understanding of partial-data uniqueness and produce open-source tools and
-          documented experiments assessing AI’s contribution to research mathematics.
+        content: |-
+          We study how mathematicians can guide AI toward proofs that are correct, insightful, and useful. Our mathematical setting is inverse problems on finite weighted graphs: what can observations of a random walk or a discrete evolution equation reveal about the hidden network and its parameters?
+
+          The project combines mathematical investigation with reproducible studies of AI-assisted research. For the same problem, we look into both mathematical approach and AI-assisted machine learning method. We will develop examples, test conjectures, examine proof attempts, and record which computational tools and human interventions help.
       - label: 'Suggested references:'
         content: |-
           1. Sections 2.7 and 2.8 of the book ["The Calderón Problem: An Introduction"](https://bookstore.ams.org/GSM/253) by Feldman, Salo, and Uhlmann. Basic real analysis knowledge may be required to follow these sections directly.
