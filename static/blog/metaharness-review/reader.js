@@ -103,7 +103,7 @@ async function navigate(path, hash = '', push = true) {
         currentBlob = blob;
         if (html !== undefined) displayHtml(html, path, hash);
         else displayBlob(blob, hash);
-        fileName.textContent = path.replace(/^MetaHarness\//, '');
+        fileName.textContent = path.endsWith('Annotate.html') ? 'Your assignment' : 'Rubric index';
         downloadFile.disabled = !blob;
         const url = new URL(location.href);
         if (path === session.manifest.entry) url.search = '';
@@ -177,6 +177,18 @@ document.getElementById('lock').addEventListener('click', () => {
 });
 
 addEventListener('message', event => {
+    if (archive && event.source === frame.contentWindow && event.origin === location.origin &&
+        event.data?.type === 'review-page-image') {
+        const {path, ticket} = event.data;
+        const sender = event.source;
+        const session = archive;
+        if (typeof path !== 'string' || typeof ticket !== 'string' ||
+            !/^MetaHarness\/Readings\/[0-9a-f]{18}\/p[0-9]{3}\.webp$/.test(path)) return;
+        session.file(path).then(image => {
+            if (archive === session) sender.postMessage({ticket, image}, location.origin);
+        }).catch(() => sender.postMessage({ticket, error: 'Page unavailable'}, location.origin));
+        return;
+    }
     if (archive && event.source === frame.contentWindow && event.origin === location.origin &&
         event.data?.type === 'review-open' && typeof event.data.path === 'string') {
         navigate(event.data.path, event.data.hash || '');
