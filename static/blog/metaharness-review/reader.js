@@ -1,4 +1,4 @@
-import { openArchive } from './archive.js';
+import { openArchive } from './archive.js?v=guided1';
 
 const gate = document.getElementById('gate');
 const reader = document.getElementById('reader');

@@ -40,11 +40,18 @@ export async function openArchive(password, base = new URL('./', import.meta.url
     async function chunk(index) {
         if (chunks.has(index)) return chunks.get(index);
         const name = index + '.bin';
-        const encrypted = await responseBytes(new URL(name, directory));
-        const bytes = new Uint8Array(await decrypt(encrypted, key, config.generation, name));
-        chunks.set(index, bytes);
-        if (chunks.size > 6) chunks.delete(chunks.keys().next().value);
-        return bytes;
+        // Adjacent pages often share a chunk. Reuse in-flight requests across both panes.
+        const pending = responseBytes(new URL(name, directory))
+            .then(bytes => decrypt(bytes, key, config.generation, name))
+            .then(bytes => new Uint8Array(bytes));
+        chunks.set(index, pending);
+        if (chunks.size > 8) chunks.delete(chunks.keys().next().value);
+        try {
+            return await pending;
+        } catch (error) {
+            if (chunks.get(index) === pending) chunks.delete(index);
+            throw error;
+        }
     }
     async function file(path) {
         const entry = manifest.files[path];

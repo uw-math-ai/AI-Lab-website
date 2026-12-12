@@ -4,10 +4,12 @@ The [study page](https://ai.math.uw.edu/blog/metaharness-review/) has a single p
 
 ## Reviewing a pair
 
-Unlock the study and choose your name to start or resume. Select a pair from the menu above the paper. To change names, use **Choose reviewer**. To finish on a shared device, export your responses and select **Lock**. Anyone with access to the same browser profile and shared password can open saved work under any of the names. A and B describe the order on your screen. Record any paper you recognize. Read independently, refer to the printed mathematics and keep responses private.
+Unlock the study and choose your name. The saved answers for each name are separate in this browser. Anyone with access to the same browser profile and shared password can open them. Work independently. When you finish, export your responses and select **Lock**.
 
-1. **Rubrics** presents the selected criteria from the November report. For 10.2, locate the two proofs. For 10.3, use the whole papers. Give a reason for each comparison. Add observations to the paper and page where you found them. Only complete the items in your assignment.
-2. **Linearity** opens the December dependency graph. Read **December rules** for the exact definitions. A result points to a result that uses it. Check the first-pass nodes and edges against the pages, remove errors and add omissions. A quote for an added edge has at most 12 words. Use **Check graph** to record remaining questions. Sign off only after a complete reading.
+1. **Rubrics** shows the original criterion alongside a short question. In 10.2 each paper opens at its first detected proof heading. Choose a different proof from either menu if needed. The two proofs can address different claims. Mark each proof **Explains**, **Merely proves** or **Unsure**. The number keys 1–3 answer for A and 4–6 for B. To make a paired judgement, use **Compare proofs**. Individual answers never imply a preference. In 10.3, read both papers as a whole and choose a preference or an inconclusive response. Locations save automatically. Notes are optional. **Skip** leaves the item open. Select the progress count to revisit any answer. **All rubrics** opens optional observations for other selected items.
+2. **Linearity** offers an audit of the first-pass graph for reviewers assigned that task. The automatic measures have already been computed. See **December rules** for the definitions. Check the highlighted wording against the printed page. K keeps an entry, R removes it and U marks it unsure. Decisions save and advance to the next open entry. Add missing results and uses. Sign off only after reading the entire paper and reviewing every entry.
+
+The question prompts, answer choices, starting locations and shortcuts are study controls. The original criterion wording is available in the reader. Do not use a single passage as a measure of an entire paper.
 
 **Export** downloads the current JSON including partial work. Keep the newest file and return it privately. Import it to resume on another device. The study never sends ratings automatically.
 
