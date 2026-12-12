@@ -7,7 +7,7 @@ The [study page](https://ai.math.uw.edu/blog/metaharness-review/) has a single p
 Unlock the study once and choose your own name. Saved answers are separate for each name in this browser. Anyone with the password using that browser profile can open the responses.
 
 1. **Rubrics** opens a pass through all 90 items by default. The 172 questions cover local observations, inputs to automatic measures and checks on how a method applies to the available data. Each question records only the indicated observation. **Original wording** shows the source criterion. **Nearby lines** centers the printed page on the excerpt. **More examples** opens additional observations outside the main pass.
-2. **Linearity** shows a proposed result or dependency and the text around it. Check whether the later result uses the proposed prerequisite in its statement or proof. The graph remains provisional until it is checked and signed off in Full graph.
+2. **Linearity** shows a proposed result or dependency and the text around it. Check whether the later result uses the proposed prerequisite in its statement or proof. Select either page number or **Printed lines** to see the typeset mathematics at the relevant line. The graph remains provisional until it is checked and signed off in Full graph.
 
 Choose **Cannot tell** for insufficient evidence. Use **Skip** to leave the question open. **This rubric doesn’t make sense** flags the question on this particular example. It supplies no rating. Review flagged questions from the progress panel. In Linearity the flag list is per paper. Resolve flags before graph sign-off.
 
