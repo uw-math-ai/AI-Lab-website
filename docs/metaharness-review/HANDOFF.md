@@ -2,18 +2,20 @@
 
 The [study page](https://ai.math.uw.edu/blog/metaharness-review/) has a single password prompt. Earlier assignment links now open the same page. Keep earlier exports separate.
 
-## Reviewing a pair
+## Reviewing the study
 
-Unlock the study and choose your name. The saved answers for each name are separate in this browser. Anyone with access to the same browser profile and shared password can open them. Work independently. When you finish, export your responses and select **Lock**.
+Unlock the study once and choose your own name. Saved answers are separate for each name in this browser. Anyone with the password using that browser profile can open the responses.
 
-1. **Rubrics** shows a short printed excerpt or a pair of excerpts. Answer only from what you see. If more context is needed, choose **Cannot tell**. **Skip** leaves a question open. Press 1–5 for a choice, S to skip, or Ctrl/Command Z to undo. The progress count opens the list of questions. Both **Original wording** and **All rubrics** show the source wording.
-2. **Linearity** asks about one proposed result or link with a short quotation. Select **Yes**, **No** or **Insufficient context**. The answers remain provisional. These checks are optional unless assigned. The automatic measures have already been computed.
+1. **Rubrics** opens a pass through all 90 items by default. The 172 questions cover local observations, inputs to automatic measures and checks on how a method applies to the available data. Each question records only the indicated observation. **Original wording** shows the source criterion. **Nearby lines** centers the printed page on the excerpt. **More examples** opens additional observations outside the main pass.
+2. **Linearity** shows a proposed result or dependency and the text around it. Check whether the later result uses the proposed prerequisite in its statement or proof. The graph remains provisional until it is checked and signed off in Full graph.
 
-In 10.2, **Proof** indicates a visibly complete proof and **Proof excerpt** indicates a passage. **Compare proof passages** provides an optional paired judgment. Only an explicit choice records a preference. In 10.3, each question concerns one of the seven comprehension facets. The reader asks a question only where both papers have relevant short samples. Keep excerpt judgments distinct from judgments about a whole paper. Sentence checks in the menu are optional calibration tasks.
+Choose **Cannot tell** for insufficient evidence. Use **Skip** to leave the question open. **This rubric doesn’t make sense** flags the question on this particular example. It supplies no rating. Review flagged questions from the progress panel. In Linearity the flag list is per paper. Resolve flags before graph sign-off.
 
-The short questions, answer buttons and selected examples are study procedures. The response file retains earlier work separately. The new short answers are bound to the exact list of questions and excerpts.
+Use number keys to answer, **S** to skip a rubric question, **F** to flag it, and **Ctrl/Command Z** to undo. The progress count opens the full list. A reviewed rubric can contain flags or uncertain answers.
 
-**Export** downloads the current JSON including partial work. Keep the newest file and return it privately. Import it to resume on another device. The study never sends ratings automatically.
+In 10.2 a “Proof” is a complete printed proof and a “Proof excerpt” is a passage. Only the paired question records a preference. In 10.3 each comparison addresses one of seven comprehension facets. Neither task establishes a preference between whole papers.
+
+**Export** downloads your responses, including partial work, as JSON. Keep the newest file and return it privately. Import it to resume on another device. Older answers stay separate. The study never sends ratings automatically. Choose **Lock** when done.
 
 ## Selecting criteria
 
