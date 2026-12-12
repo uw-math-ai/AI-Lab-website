@@ -36,7 +36,8 @@ if (!files[entry]) throw new Error('The review must contain MetaHarness/Start.ht
 const iterations = 600000;
 const salt = randomBytes(16);
 const key = pbkdf2Sync(password, salt, iterations, 32, 'sha256');
-const chunkSize = 4 * 1024 * 1024;
+// Limit bandwidth for individual page jumps while keeping the entry document in the first chunk.
+const chunkSize = 1500 * 1024;
 const generation = randomBytes(8).toString('hex');
 const directory = join(outputPath, generation);
 mkdirSync(directory, { recursive: true });
