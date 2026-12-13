@@ -7,34 +7,34 @@ const down=icon('m6 9 6 6 6-6'), right=icon('m9 6 6 6-6 6'), tick=icon('m4 12 5 
 const row=(action,label,v='',extra='',style='')=>`<button type="button" class="row ${style}" data-act="${action}" data-value="${v}">${label}${extra}</button>`;
 const labels={
   discourse:{
-    name:'Discourse', short:'Metalevel', title:'Where do the authors guide the reader?',
-    hint:'Mark the words that announce a step, point elsewhere, frame the argument or recall a result. The rest counts as object level.',
-    none:'All object level',yes:'Rest is object level',
-    help:'<p>Mark the part that talks about the argument itself. In “We will show that <i>f</i> is continuous,” mark <b>We will show</b>. This introduction is metalevel. The claim about <i>f</i> is object level.</p><p>“See Section 3,” “the main idea is” and “recall that” guide the reader. “Thus,” “hence” and “that is” carry the mathematical reasoning. Leave them unmarked.</p><p>If the entire passage guides the reader, mark it all. Displays count as object level.</p>'
+    name:'Discourse level',short:'Metalevel',title:'Metalevel or object level?',
+    hint:'Mark the metalevel spans that guide the reader. The rest counts as object level. A sentence may contain both.',
+    none:'All object level',yes:'Confirm',
+    help:'<p>A sentence counts as metadiscourse if it announces, points, frames or recalls. For example, mark “we will show” as <b>metalevel</b> discourse.</p><p><b>Object level</b> spans give the mathematics. “Thus”, “hence” and “that is” carry the logic of the argument and count as object level. Displays count as object level.</p>'
   },
   paragraph:{
-    name:'Paragraph',title:'Does this paragraph give intuition or an example?',
-    hint:'You can choose both. If neither applies, tap “Neither”.',
+    name:'Paragraph function',title:'Intuition, example, both or neither?',
+    hint:'Label the whole paragraph. Select both labels if both apply.',
     none:'Neither',yes:'Next',
-    help:'<p><b>Intuition</b> explains why a step works or gives a way to think about it. <b>Example</b> illustrates a point with a particular case.</p><p>A paragraph that uses a special case to explain the general idea can have both labels. Choose both labels in that case.</p>'
+    help:'<p>Mark the whole paragraph that gives intuition or an example. Keep both labels if both apply. If neither applies, leave both labels unselected.</p>'
   },
   nominal:{
-    name:'Nominalizations',title:'Which nouns express an action or quality?',
-    hint:'Look for nouns like “convergence” (to converge) and “smoothness” (smooth).',
-    none:'None here',yes:'Next',
-    help:'<p>Look for an action or quality expressed as a noun. “Convergence” names the action of converging. “Smoothness” names the quality of being smooth.</p><p>Judge the use in context. A word ending in “-tion” alone need not qualify.</p>'
+    name:'Nominalization',title:'Which nouns are nominalizations?',
+    hint:'Mark each noun that expresses an action or quality.',
+    none:'None',yes:'Next',
+    help:'<p>Mark the noun in context. A suffix such as “-tion” supplies a candidate.</p>'
   },
   passive:{
-    name:'Passive voice',short:'Passive',title:'Which verb phrases are passive?',
-    hint:'Include the auxiliary verb, as in “can be chosen.” Leave adjectives unmarked.',
-    none:'None here',yes:'Next',
-    help:'<p>In “The bound was proved by induction,” mark <b>was proved</b>. Include any words between the auxiliary and the participle, as in <b>is uniquely determined</b>.</p><p>Leave adjectives unmarked. In “The interval is closed,” closed describes a property of the interval.</p>'
+    name:'Passive voice',title:'Which verb phrases are passive?',
+    hint:'Mark the auxiliary and participle together.',
+    none:'None',yes:'Next',
+    help:'<p>Decide whether the participle is part of a passive construction or functions as an adjective.</p>'
   },
   hedge:{
-    name:'Hedges',title:'Where do the authors soften a claim?',
-    hint:'Mark each word or phrase that expresses uncertainty, such as “perhaps” or “we expect.”',
+    name:'Hedge',title:'Which words or phrases are hedges?',
+    hint:'Mark each word or phrase that qualifies a claim.',
     none:'No hedges',yes:'Next passage',
-    help:'<p>In “The estimate may hold more generally,” mark <b>may</b> if the authors are unsure. In “We may choose any point,” it gives permission.</p><p>Mark a phrase such as <b>we expect</b> as one span.</p>'
+    help:'<p>Mark “we expect” as one phrase. Mark “may” when it expresses uncertainty. Omit it when it grants permission.</p>'
   }
 };
 const statusLabels={done:'Done',flag:'Flagged',unclear:'Can’t tell',draft:'In progress'};
@@ -212,8 +212,8 @@ function go(x) {
   $('picker').innerHTML=`Passage ${pos+1} of ${items.length} ${down}`;
   const t=task(),info=labels[t],multi=t==='paragraph'&&item().paragraphs.length>1;
   $('topic').textContent=`${taskIndex+1} of ${tasks.length} · ${info.name}`;
-  $('prompt').textContent=multi?'Which paragraphs give intuition or an example?':info.title;
-  $('hint').textContent=multi?'Choose below each paragraph. Both labels can apply.':info.hint;
+  $('prompt').textContent=info.title;
+  $('hint').textContent=multi?'Label each paragraph separately. Leave both labels unselected if neither applies.':info.hint;
   $('original').textContent=item().pages.length>1?'View printed pages':'View printed page';
   $('back').disabled=x===0;
   renderPassage();
@@ -345,13 +345,13 @@ function paint(){
   $('instruction').classList.toggle('active',pending!==null||status==='unclear'||status==='flag');
   const instruction=$('instruction');
   instruction.hidden=!$('quickLabels').hidden&&status!=='flag'&&status!=='unclear';
-  const tip=pending!==null?'Tap the last word, or tap the same word again.':
-    status==='flag'?'Flagged for review. Your marks are saved separately.':
+  const tip=pending!==null?'Tap the last word. For a single word, tap the same word again.':
+    status==='flag'?'Flagged. Your marks won’t count toward agreement.':
     status==='unclear'?'Recorded as “Can’t tell”. You can still change your answer.':
-    t==='paragraph'?'Choose labels below each paragraph. Both can apply.':
-    t==='nominal'?'Tap a noun to mark it. Tap again to remove it.':
-    spans.length?'Tap a highlight to remove it. Mark another phrase the same way.':
-    matchMedia('(pointer: coarse)').matches?'Tap the first and last words. Tap twice for one word.':'Drag or click the first and last words. Click twice for one word.';
+    t==='paragraph'?'Select both labels if both apply.':
+    t==='nominal'?'Tap a noun to mark it. Tap again to clear the mark.':
+    spans.length?'Tap a highlight to remove it.':
+    matchMedia('(pointer: coarse)').matches?'Tap the first and last words. Tap twice for one word.':'Drag across a phrase or click its first and last words. Click twice for one word.';
   const cue=document.createElement('strong');
   cue.textContent=(info.short||info.name)+' · ';
   instruction.replaceChildren(cue,tip);
@@ -492,7 +492,7 @@ document.addEventListener('click',ev=>{
     case 'switch':if(canLeave()){state=null;changed=false;choose()}break;
     case 'menu':menu();break;
     case 'help':sheet(labels[task()].name,labels[task()].help+
-      (['discourse','passive','hedge'].includes(task())?'<p>Drag across a phrase, or tap its first and last word. Tap a single word twice to mark it. Tap any highlight to remove it.</p>':'')+
+      (['discourse','passive','hedge'].includes(task())?'<p>Drag across a phrase or tap its first and last words. Tap twice for a single word. Tap a highlight to remove it.</p>':'')+
       '<p class="bodyText">Choose “Can’t tell” if you need more context. Flag a question if it doesn’t make sense for this passage.</p>');break;
     case 'picker':picker();break;
     case 'pick':pick(+v);break;
@@ -510,7 +510,7 @@ document.addEventListener('click',ev=>{
     case 'unclear':write({status:'unclear',spans:selected()});advance();break;
     case 'flag':
       if(answer()?.status==='flag'){draft(selected());break}
-      sheet('Flag this question?',`<p>Use this if the question doesn’t make sense for this passage. The flag applies to this question alone. Your marks won’t count toward agreement.</p>
+      sheet('Flag this question?',`<p>Flag this question if it doesn’t make sense for this passage. Your marks for this question won’t count toward agreement.</p>
         <button class="primary" data-act="confirmFlag">Flag and continue</button>${row('close','Cancel')}`);break;
     case 'confirmFlag':write({status:'flag',spans:selected()});advance();break;
     case 'export':exportFile();break;

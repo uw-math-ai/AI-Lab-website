@@ -4,15 +4,15 @@ Open the [study](https://ai.math.uw.edu/blog/metaharness-review/), enter the sha
 
 | Question | What to mark |
 | --- | --- |
-| Discourse, W1 and W2 | Mark the words that guide the reader. Confirm that the remaining text is object level. Displayed formulas count as object level. |
-| Paragraph, W5 | Choose intuition, example, both or neither for each paragraph. |
-| Nominalizations, W6 | Tap each noun that expresses an action or a quality. |
-| Passive voice, W6 | Mark each passive verb phrase, including its auxiliary. |
-| Hedges, W6 | Mark each word or phrase that qualifies a claim. |
+| Discourse level, W1 and W2 | Mark the metalevel spans that guide the reader. Confirm that the remaining text is object level. Displayed formulas count as object level. |
+| Paragraph function, W5 | Choose intuition, example, both or neither for each paragraph. |
+| Nominalization, W6 | Tap each noun that expresses an action or a quality. |
+| Passive voice, W6 | Mark the auxiliary and participle together. |
+| Hedge, W6 | Mark each word or phrase that qualifies a claim. |
 
 Tap the first and last words of a phrase or drag across it with a mouse. Tap the same word twice for a one-word phrase. Tap a highlight to remove it. On a keyboard, use Tab to enter the passage, the arrow keys to move and Space to select. Use Undo or Control/Command Z to undo a mark.
 
-**Examples** explains the current question. **View printed page** opens the surrounding text. **Can’t tell** records uncertainty. **Flag question** records that the question does not make sense for this passage. Neither response supplies a negative answer. Open the passage number to revisit any question.
+**Help** explains the current question. **View printed page** opens the surrounding text. **Can’t tell** records uncertainty. **Flag question** records that the question does not make sense for this passage. Neither response supplies a negative answer. Open the passage number to revisit any question.
 
 ## Returning answers
 

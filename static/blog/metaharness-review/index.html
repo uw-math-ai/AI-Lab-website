@@ -11,14 +11,14 @@
   <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
   <link rel="stylesheet" href="study.css?v=1">
   <script defer src="../../vendor/katex/katex.min.js"></script>
-  <script type="module" src="study.js?v=1"></script>
+  <script type="module" src="study.js?v=2"></script>
 </head>
 <body>
   <div class="brand" id="brand"><img src="../../logos/math-ai-mark.svg" width="36" height="36" alt="">Math AI Lab</div>
   <main id="gate" class="welcome">
     <div class="kicker">MetaHarness</div>
     <h1>Passage review</h1>
-    <p>Read 20 short passages and mark how the authors write about mathematics.</p>
+    <p>Read 20 short passages. For each passage, highlight spans and label whole paragraphs.</p>
     <form id="unlock">
       <label for="password">Study password</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required>
@@ -46,7 +46,7 @@
     <article class="content">
       <div class="between">
         <div id="topic" class="kicker"></div>
-        <button data-act="help" class="link">Examples</button>
+        <button data-act="help" class="link">Help</button>
       </div>
       <h1 id="prompt" tabindex="-1"></h1>
       <p id="hint"></p>
