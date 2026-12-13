@@ -1,37 +1,80 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex, nofollow, noarchive">
-    <meta name="referrer" content="no-referrer">
-    <title>MetaHarness annotation · Math AI Lab</title>
-    <link rel="icon" href="../../logos/math-ai-mark.svg">
-    <link rel="stylesheet" href="reader.css?v=review2">
-    <script type="module" src="reader.js?v=guided1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f7f7f4">
+  <title>Passage review · Math AI Lab</title>
+  <link rel="icon" href="../../logos/math-ai-mark.svg">
+  <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="study.css?v=1">
+  <script defer src="../../vendor/katex/katex.min.js"></script>
+  <script type="module" src="study.js?v=1"></script>
 </head>
 <body>
-    <main id="gate">
-        <a class="brand" href="../../">Math AI Lab</a>
-        <h1>Rubrics and Linearity</h1>
-        <p>Enter the study password and choose your name. You can pause and resume on this device.</p>
-        <form id="unlock">
-            <label for="password">Password</label>
-            <input id="password" type="password" required autocomplete="current-password" aria-describedby="unlock-status">
-            <button id="unlock-button" type="submit">Open study</button>
-            <p id="unlock-status" role="status" aria-live="polite"></p>
-        </form>
-        <noscript>This review requires JavaScript to unlock the files in your browser.</noscript>
-    </main>
-    <section id="reader" hidden aria-label="Review materials">
-        <nav aria-label="Review navigation">
-            <button id="overview">Reviewer setup</button>
-            <span id="file-name">Math AI Lab</span>
-            <button id="download-package">Offline copy</button>
-            <button id="lock">Lock</button>
-        </nav>
-        <p id="reader-status" role="status" aria-live="polite" hidden></p>
-        <iframe id="document" title="MetaHarness annotation document" referrerpolicy="no-referrer"></iframe>
-    </section>
+  <div class="brand" id="brand"><img src="../../logos/math-ai-mark.svg" width="36" height="36" alt="">Math AI Lab</div>
+  <main id="gate" class="welcome">
+    <div class="kicker">MetaHarness</div>
+    <h1>Passage review</h1>
+    <p>Read 20 short passages and mark how the authors write about mathematics.</p>
+    <form id="unlock">
+      <label for="password">Study password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="primary" id="open">Open study <span aria-hidden="true">→</span></button>
+      <p id="error" role="alert"></p>
+    </form>
+    <noscript>Enable JavaScript to open this study.</noscript>
+  </main>
+  <main id="choose" class="welcome" hidden>
+    <div class="kicker">MetaHarness</div>
+    <h1>Choose your name</h1>
+    <p>This browser saves your work. To switch devices, export your answers and import the file on your other device.</p>
+    <div id="names"></div>
+    <div class="between"><button data-act="import">Import answers</button><button data-act="lock">Lock</button></div>
+    <p id="nameError" role="alert"></p>
+  </main>
+  <main id="review" hidden>
+    <header>
+      <div class="bar">
+        <button id="picker" data-act="picker" aria-haspopup="dialog"></button>
+        <div class="barRight"><span id="saved" role="status"></span><button id="menu" data-act="menu" aria-haspopup="dialog"></button></div>
+      </div>
+      <nav id="steps" aria-label="Five questions"></nav>
+    </header>
+    <article class="content">
+      <div class="between">
+        <div id="topic" class="kicker"></div>
+        <button data-act="help" class="link">Examples</button>
+      </div>
+      <h1 id="prompt" tabindex="-1"></h1>
+      <p id="hint"></p>
+      <section id="paper" aria-label="Passage"></section>
+      <div class="between secondary">
+        <button data-act="page" id="original">View printed page</button>
+        <button data-act="flag" id="flag">Flag question</button>
+      </div>
+    </article>
+    <footer>
+      <div class="tray">
+        <div class="tools">
+          <button data-act="back" id="back" aria-label="Previous question"></button>
+          <button data-act="undo" id="undo">Undo</button>
+          <button data-act="unclear" id="unclear">Can’t tell</button>
+          <button data-act="next" class="primary" id="next"></button>
+        </div>
+        <div id="quickLabels" hidden></div>
+        <div id="instruction" role="status"></div>
+      </div>
+    </footer>
+  </main>
+  <main id="finish" class="welcome" hidden></main>
+  <input type="file" accept=".json,application/json" id="file" hidden>
+  <dialog id="sheet" aria-labelledby="sheetTitle">
+    <div class="between sheetHead"><h2 id="sheetTitle"></h2><button data-act="close" aria-label="Close" class="close">×</button></div>
+    <div id="sheetContent"></div>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
 </body>
 </html>

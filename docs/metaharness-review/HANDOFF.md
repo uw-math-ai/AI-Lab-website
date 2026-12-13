@@ -1,32 +1,33 @@
-# Two-part annotation package
+# Passage review
 
-The [study page](https://ai.math.uw.edu/blog/metaharness-review/) has a single password prompt. Earlier assignment links now open the same page. Keep earlier exports separate.
+Open the [study](https://ai.math.uw.edu/blog/metaharness-review/), enter the shared password and select your name. The first passage opens immediately. The study shows all three readers the same 20 passages in different orders. Each passage has five questions. The questions follow the qualitative inputs for the November report, §4.2.
 
-## Reviewing the study
+| Question | What to mark |
+| --- | --- |
+| Discourse, W1 and W2 | Mark the words that guide the reader. Confirm that the remaining text is object level. Displayed formulas count as object level. |
+| Paragraph, W5 | Choose intuition, example, both or neither for each paragraph. |
+| Nominalizations, W6 | Tap each noun that expresses an action or a quality. |
+| Passive voice, W6 | Mark each passive verb phrase, including its auxiliary. |
+| Hedges, W6 | Mark each word or phrase that qualifies a claim. |
 
-Unlock the study once and choose your own name. Saved answers are separate for each name in this browser. Anyone with the password using that browser profile can open the responses.
+Tap the first and last words of a phrase or drag across it with a mouse. Tap the same word twice for a one-word phrase. Tap a highlight to remove it. On a keyboard, use Tab to enter the passage, the arrow keys to move and Space to select. Use Undo or Control/Command Z to undo a mark.
 
-1. **Rubrics** opens a pass through all 90 items by default. The 172 questions cover local observations, inputs to automatic measures and checks on how a method applies to the available data. Each question records only the indicated observation. **Original wording** shows the source criterion. **Nearby lines** centers the printed page on the excerpt. **More examples** opens additional observations outside the main pass.
-2. **Linearity** shows a proposed result or dependency and the text around it. Check whether the later result uses the proposed prerequisite in its statement or proof. Select either page number or **Printed lines** to see the typeset mathematics at the relevant line. The graph remains provisional until it is checked and signed off in Full graph.
+**Examples** explains the current question. **View printed page** opens the surrounding text. **Can’t tell** records uncertainty. **Flag question** records that the question does not make sense for this passage. Neither response supplies a negative answer. Open the passage number to revisit any question.
 
-Choose **Cannot tell** for insufficient evidence. Use **Skip** to leave the question open. **This rubric doesn’t make sense** flags the question on this particular example. It supplies no rating. Review flagged questions from the progress panel. In Linearity the flag list is per paper. Resolve flags before graph sign-off.
+## Returning answers
 
-Use number keys to answer, **S** to skip a rubric question, **F** to flag it, and **Ctrl/Command Z** to undo. The progress count opens the full list. A reviewed rubric can contain flags or uncertain answers.
+The browser saves answers separately for each name. The password unlocks the study for everyone with access to the same browser profile. Select your name at the top to export your JSON file before changing devices. Import it on the new device. At the end, export the latest file and return it privately to the coordinator. There is no server submission.
 
-In 10.2 a “Proof” is a complete printed proof and a “Proof excerpt” is a passage. Only the paired question records a preference. In 10.3 each comparison addresses one of seven comprehension facets. Neither task establishes a preference between whole papers.
+The [previous review](https://ai.math.uw.edu/blog/metaharness-review/legacy.html) retains its own package and saved answers. Keep the two sets of exports separate.
 
-**Export** downloads your responses, including partial work, as JSON. Keep the newest file and return it privately. Import it to resume on another device. Older answers stay separate. The study never sends ratings automatically. Choose **Lock** when done.
+## Release checks
 
-## Selecting criteria
-
-On the name screen choose **Select rubric items to remove**. Mark the entries you want to exclude, then choose **Apply to this browser**. To use the same selection on other devices, save the selection JSON and load it there before choosing a name. Selections have separate saved work. Use the full list unless the coordinator specifies a selection.
-
-## Local package check
-
-The independent offline test runs the same package writer and archive decoder used by the site. It uses a one-time test password in memory, checks each page against its digest and verifies the reconstructed ZIP. It writes no deployment files.
+Keep all source data, the sampling record, the coordinator files and reader responses outside this repository. The participant ZIP contains only study.json and its masked page images. Use a fresh output directory for a new package. Supply the password on standard input to both archive commands.
 
 ~~~sh
-node scripts/check-annotation-archive.mjs /path/to/MetaHarness-Review.zip
+node --test scripts/test-passage-model.mjs
+node scripts/package-private-review.mjs /private/review.zip /private/new-package
+node scripts/check-passage-archive.mjs /private/review.zip /private/new-package
 ~~~
 
-Use only the prepared participant ZIP with this gate. Keep the coordinator key, research data, responses and editor outside the site. The archive contains one entry page and its reading images. The site's existing links for the December 11 study belong to that earlier release.
+After verification, copy the new encrypted generation and its package.json to static/blog/metaharness-review/passages/. Check the site on a narrow screen and on a laptop. Test grades belong on a local test origin only.
