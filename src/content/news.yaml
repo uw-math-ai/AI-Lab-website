@@ -72,6 +72,23 @@
       url: https://github.com/aurasoph/lean-refactor
     - label: Lab project
       url: /projects/fall-2026/#lean-refactor
+# Initial public release, UTC: https://huggingface.co/datasets/uw-math-ai/FormalArXiv/commits/main
+- id: formalarxiv
+  date: 2026-10-19
+  title: UW Math AI Lab releases FormalArXiv, a benchmark for theorem proving in Lean
+  summary: >-
+    Theodore Meek, Michael Zeng, Simon Kurgan, and Pei Li released FormalArXiv!
+    The first edition draws 89 lemmas from 44 papers posted to arXiv in August 2026,
+    spanning 21 subject categories. Given the original statement and its Lean 4 formalization,
+    a prover has two hours to supply a proof that Lean accepts. Astra Extra-High solved
+    65 of the 89 problems and Aristotle solved 41.
+  links:
+    - label: Benchmark and results
+      url: https://huggingface.co/datasets/uw-math-ai/FormalArXiv
+    - label: Download JSONL
+      url: https://huggingface.co/datasets/uw-math-ai/FormalArXiv/resolve/main/data/FormalArXiv.jsonl
+    - label: Poster
+      url: /photos/formalarxiv-benchmark.png
 - id: theoremsearch-neurips-2026
   date: 2026-09-24
   title: TheoremSearch accepted to NeurIPS 2026

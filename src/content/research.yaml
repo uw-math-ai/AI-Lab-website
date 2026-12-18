@@ -413,6 +413,18 @@
   countsAsPaper: false
   items:
     - venues:
+        - name: Lean 4, 2026
+          badge: Benchmark
+      title: "FormalArXiv: A Formalized Research-level Mathematics Benchmark"
+      authors: Theodore Meek, Michael Zeng, Simon Kurgan, Pei Li
+      abstract: >-
+        FormalArXiv pairs 89 lemmas from LemmaBench with their Lean 4 statements. Each problem
+        includes the original assumptions and supporting definitions. The prover must replace
+        the single “sorry” placeholder with a proof without changing the statement, assumptions, definitions,
+        or imports.
+      url: https://huggingface.co/datasets/uw-math-ai/FormalArXiv
+      linkLabel: Dataset
+    - venues:
         - name: NeurIPS 2026, VeriCodeGen Workshop
           badge: 1st place, closed-source LLM track
       title: Lean Refactor Arena
