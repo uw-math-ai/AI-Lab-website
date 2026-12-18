@@ -1,4 +1,26 @@
 # Dates refer to the news, not the related conference session. Newest first.
+- id: neurips-2026-recap
+  date: 2026-12-12
+  title: Five Math AI Lab projects at NeurIPS 2026
+  summary: >-
+    On December 11 in Atlanta, the TheoremSearch team presented “Semantic Search over 9 Million
+    Mathematical Theorems” in the Evaluations & Datasets Track. On December 12, the Lean Refactor
+    team presented its winning entry in the closed-source track of the Lean Refactor Arena at
+    VeriCodeGen. The MATH-AI workshop featured two lab posters, “Studying the Effects of Task
+    Diversity Using Small Mathematical Worlds” by Emily Xia Meng and collaborators and “Does My
+    Embedding Reflect That A = B? Evaluating Mathematical Equivalence in Embedding Models” by
+    the Math2Vec team. The Interpretability for Discovery workshop featured Junaid Hasan and
+    Michael Ruofan Zeng’s poster “To Infinite and Beyond: How Neural Networks Learn Compact Lie
+    Groups, a Mechanistic Study.”
+  links:
+    - label: TheoremSearch
+      url: https://neurips.cc/virtual/2026/poster/139590
+    - label: VeriCodeGen
+      url: https://vericodegen.github.io/
+    - label: MATH-AI posters
+      url: https://mathai-2026.github.io/papers/
+    - label: Interpretability for Discovery
+      url: https://interpretability4discovery.github.io/papers.html
 - id: fall-2026-presentations-recap
   date: 2026-12-09
   title: Math AI Lab teams present their fall projects
