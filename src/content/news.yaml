@@ -56,6 +56,22 @@
       url: /photos/fall-2026-final-presentations.png
     - label: Fall 2026 projects
       url: /projects/fall-2026/
+- id: lean-refactor-arena-win
+  date: 2026-11-22
+  title: Evan Wang’s team wins first place in the Lean Refactor Arena!
+  summary: >-
+    Congratulations to project leader Evan Wang and team members Kedar Chintalapati,
+    David Javnozon, and Chuhan Li! Competing as “math-ai,” they won first place in the
+    closed-source LLM track of the Lean Refactor Arena. The competition challenged teams
+    to build agents that shorten Lean proofs, speed up compilation, and keep proofs working
+    across Lean versions without changing the theorem statements.
+  links:
+    - label: Competition results
+      url: https://huggingface.co/spaces/delta-lab-ai/lean-refactor-arena
+    - label: Team code
+      url: https://github.com/aurasoph/lean-refactor
+    - label: Lab project
+      url: /projects/fall-2026/#lean-refactor
 - id: theoremsearch-neurips-2026
   date: 2026-09-24
   title: TheoremSearch accepted to NeurIPS 2026
