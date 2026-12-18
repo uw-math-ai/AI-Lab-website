@@ -1,4 +1,23 @@
 # Dates refer to the news, not the related conference session. Newest first.
+- id: fall-2026-presentations-recap
+  date: 2026-12-09
+  title: Math AI Lab teams present their fall projects
+  summary: >-
+    On December 9, Math AI Lab students and mentors gathered in Odegaard Library for
+    the Fall 2026 final presentations. The program featured 13 project teams working
+    on topics including proof formalization, mechanistic interpretability, and math education.
+  image:
+    src: /photos/fall-2026-final-presentations-group.jpg
+    alt: Math AI Lab members gathered in Odegaard Library for the Fall 2026 final presentations
+    width: 3840
+    height: 1035
+  links:
+    - label: Group photo
+      url: /photos/fall-2026-final-presentations-group.jpg
+    - label: Fall 2026 projects
+      url: /projects/fall-2026/
+    - label: Program
+      url: /photos/fall-2026-final-presentations.png
 - id: fall-2026-final-presentations
   date: 2026-12-08
   title: Fall 2026 final presentations

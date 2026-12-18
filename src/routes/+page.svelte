@@ -5,7 +5,7 @@
 	import Seo from '$lib/components/Seo.svelte';
 	import NewsList from '$lib/components/NewsList.svelte';
 	import { labEvents, eventDate } from '$lib/data/events';
-	import { participantCounts } from '$lib/data/people';
+	import { labPhotos, participantCounts } from '$lib/data/people';
 	import { projectQuarters, totalProjectCount } from '$lib/data/projects';
 	import { featuredResearch, totalPaperCount } from '$lib/data/research';
 	import { labTools } from '$lib/data/tools';
@@ -172,14 +172,12 @@
 			<a class="section-link" href={sitePath('/people')}>People →</a>
 		</div>
 		<div class="home-photo-grid">
-			<figure class="home-photo-card interactive-surface" data-reveal-item style="--reveal-delay: 0ms">
-				<img src={sitePath('/photos/spring2026-demo-day-group.jpg')} width="2000" height="1126" alt="Math AI Lab members and project teams standing together at Spring 2026 demo day" loading="lazy" decoding="async" />
-				<figcaption>Spring 2026 demo day, June 8, 2026</figcaption>
-			</figure>
-			<figure class="home-photo-card interactive-surface" data-reveal-item style="--reveal-delay: 45ms">
-				<img src={sitePath('/photos/spring2026-demo-day-certificates.jpg')} width="2000" height="1126" alt="Seven Math AI Lab members each holding a certificate of recognition at Spring 2026 demo day" loading="lazy" decoding="async" />
-				<figcaption>Certificates of recognition, Spring 2026 demo day</figcaption>
-			</figure>
+			{#each labPhotos.slice(0, 3) as photo, index}
+				<figure class="home-photo-card interactive-surface" class:panorama={(photo.width ?? 0) > 2 * (photo.height ?? Infinity)} data-reveal-item style={`--reveal-delay: ${index * 45}ms`}>
+					<img src={sitePath(photo.src)} width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async" />
+					<figcaption>{photo.caption}</figcaption>
+				</figure>
+			{/each}
 		</div>
 	</Reveal>
 </section>
@@ -562,7 +560,7 @@
 	}
 
 	/* ---------- Photos ---------- */
-	/* Photographs keep their own proportions — the panoramic hackathon shot
+	/* Photographs keep their own proportions — the panoramic group shot
 	   takes a full-width row rather than being cropped to match the others. */
 	.home-photo-grid {
 		display: grid;
@@ -574,6 +572,8 @@
 		margin: 0;
 		min-width: 0;
 	}
+
+	.home-photo-card.panorama { grid-column: 1 / -1; }
 
 	.home-photo-card img {
 		display: block;

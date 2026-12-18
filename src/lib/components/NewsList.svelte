@@ -26,6 +26,7 @@
 		<img
 			class={className}
 			class:portrait={item.image.height > item.image.width}
+			class:panorama={item.image.width > 2 * item.image.height}
 			src={sitePath(item.image.src)}
 			alt={item.image.alt}
 			width={item.image.width}
@@ -179,6 +180,8 @@
 	.full .thumb {
 		aspect-ratio: 16 / 10;
 	}
+
+	img.panorama { aspect-ratio: auto; }
 
 	img.portrait {
 		object-fit: contain;

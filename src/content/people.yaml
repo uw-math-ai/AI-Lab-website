@@ -344,6 +344,11 @@ members:
     studentLevel: undergraduate
     counterStartQuarter: summer-2026
 photos:
+  - src: /photos/fall-2026-final-presentations-group.jpg
+    alt: Math AI Lab members gathered in Odegaard Library for the Fall 2026 final presentations
+    caption: Fall 2026 final presentations, December 9, 2026
+    width: 3840
+    height: 1035
   - src: /photos/spring2026-demo-day-group.jpg
     alt: Math AI Lab members and project teams standing together at Spring 2026 demo day
     caption: Spring 2026 demo day, June 8, 2026
