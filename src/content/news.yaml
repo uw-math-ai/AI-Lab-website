@@ -1,7 +1,7 @@
 # Dates refer to the news, not the related conference session. Newest first.
 - id: neurips-2026-recap
   date: 2026-12-12
-  title: Five Math AI Lab projects at NeurIPS 2026
+  title: Five Math AI Lab projects at NeurIPS 2026!
   summary: >-
     On December 11 in Atlanta, the TheoremSearch team presented “Semantic Search over 9 Million
     Mathematical Theorems” in the Evaluations & Datasets Track. On December 12, the Lean Refactor
@@ -11,7 +11,7 @@
     Embedding Reflect That A = B? Evaluating Mathematical Equivalence in Embedding Models” by
     the Math2Vec team. The Interpretability for Discovery workshop featured Junaid Hasan and
     Michael Ruofan Zeng’s poster “To Infinite and Beyond: How Neural Networks Learn Compact Lie
-    Groups, a Mechanistic Study.”
+    Groups, a Mechanistic Study.” Congratulations to all five teams!
   links:
     - label: TheoremSearch
       url: https://neurips.cc/virtual/2026/poster/139590
