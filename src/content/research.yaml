@@ -5,6 +5,46 @@
   countsAsPaper: true
   items:
     - venues:
+        - name: NeurIPS 2026, MATH-AI Workshop
+          badge: Poster
+      title: "Studying the Effects of Task Diversity Using Small Mathematical Worlds"
+      authors: Emily Xia Meng, Xuanyu Yang, Junaid Hasan, Michael Ruofan Zeng, Henry Kvinge
+      abstract: >-
+        Basic mathematical tasks like modular addition have been a valuable tool for illuminating
+        aspects of neural network behavior that are challenging to see in noisy, unverifiable,
+        large-scale, real-world settings. These studies have typically focused on a single task.
+        However, modern language models are exposed to a vast number of tasks despite being trained
+        with a next-token prediction objective. In this work, we introduce two mathematical task
+        ecosystems, IntWorld and PermWorld, built from distinct but related tasks on integers and
+        permutations. Both are designed to simulate task diversity within a cohesive mathematical
+        'world' where tasks are distinct but related. Because the datasets are procedurally
+        generated, we can precisely vary the number of tasks, allowing us to begin to disentangle
+        the role of task variety from other factors in training. After describing the datasets, we
+        provide some initial results obtained from these datasets which support the idea that
+        increasing task diversity increases the richness of a model's internal representations.
+      url: https://arxiv.org/abs/2610.13750
+      linkLabel: arXiv:2610.13750
+    - venues:
+        - name: NeurIPS 2026, Interpretability for Discovery Workshop
+          badge: Poster
+      title: "To Infinite and Beyond: How Neural Networks Learn Compact Lie Groups, a Mechanistic Study"
+      authors: Junaid Hasan, Michael Ruofan Zeng
+      abstract: >-
+        Small networks trained on finite group operations often discover irreducible
+        representations. We ask whether this mechanism extends to compact Lie groups, which have
+        infinitely many elements and no multiplication table. We train networks to rank candidate
+        products from fixed observations. Across nine global forms drawn from SU(2), SU(3), Spin(4),
+        and Spin(5), trained features concentrate on matrix coefficients of a smallest faithful real
+        representation of the task group, consistently across seeds. The selected representations
+        distinguish groups sharing a Lie algebra, including SU(2) and SO(3). Ablations, activation
+        patching, fitted translation operators, and a two-sided translation test support composition
+        through representations and character scores. On SU(2) and SO(3), active features fill the
+        complete coefficient space of the selected representation. A matched SO(3) comparison favors
+        the full space over a smaller faithful frame in margin and parameter norm. Preliminary SO(5)
+        and regression studies appear in the appendix.
+      url: https://openreview.net/forum?id=fosUuKztgI
+      linkLabel: OpenReview
+    - venues:
         - name: IEEE QCE 2026, QSYS track
           badge: Poster
       title: "StabilizerBench: A Benchmark for AI-Assisted Quantum Error Correction Circuit Synthesis"
@@ -76,6 +116,8 @@
       url: https://arxiv.org/abs/2606.14000
       linkLabel: arXiv:2606.14000
     - venues:
+        - name: NeurIPS 2026, MATH-AI Workshop
+          badge: Poster
         - name: TAG-DS 2026
           badge: Spotlight
         - name: ICML 2026, AI for Math Workshop
@@ -287,6 +329,61 @@
   items:
     - venues:
         - name: arXiv Preprint
+      title: "PatternMiner: Automated Mathematical Discovery Through LLM-Guided Training and Interpretation of Small Models"
+      authors: Michael Ruofan Zeng, Junaid Hasan, Xuanyu Yang, Emily Xia Meng, Henry Kvinge
+      abstract: >-
+        There are several approaches to AI-driven mathematical discovery. One of these involves the
+        use of large language models (LLMs) to resolve well-specified conjectures via text-based
+        reasoning, while another uses narrow models and interpretability for more open-ended,
+        human-in-the-loop exploration using object-based mathematical data. The latter is limited in
+        its ability to move beyond simple empirical pattern detection while the former is not
+        well-designed for direct, open-ended exploration of large mathematical datasets. In this
+        paper we introduce PatternMiner, a system that combines these two paradigms. In
+        PatternMiner, an LLM agent generates mathematical datasets based on an initial broad
+        question, trains narrow machine learning models on them, uses interpretability techniques to
+        extract patterns from these trained models, and uses these patterns to formulate
+        conjectures. Once an initial conjecture has been formulated, PatternMiner instructs the
+        agent to search for counterexamples using calls to mathematical software. If a set of
+        counterexamples can be found, these are used as feedback for conjecture refinement or
+        another round of training and interpretability. The conjecture progressively evolves through
+        this iterative sequence with the agent allowed to try to prove it at any point. We describe
+        the results of applying PatternMiner to five well-known positivity problems in algebraic
+        combinatorics. PatternMiner proves several new theorems related to Schubert positivity and
+        projection, a character-row evaluation formula, a restricted version of the Kazhdan--Lusztig
+        combinatorial invariance conjecture, and Schur positivity for a family of immanant
+        coefficients. We end by analyzing the most common routes to conjecture generation that are
+        used by PatternMiner in our case studies as well as documenting the most common failure
+        modes.
+      url: https://arxiv.org/abs/2611.33966
+      linkLabel: arXiv:2611.33966
+    - venues:
+        - name: arXiv Preprint
+      title: "PermuFormer: Multi-Task Pretraining for Permutation Representation in Algebraic Combinatorics"
+      authors: Henry Kvinge
+      abstract: >-
+        Diverse pretraining has been shown to be an effective method for learning reusable,
+        domain-aware representations that provide a starting point for fine-tuning on downstream
+        tasks. While much of the excitement in AI for math has been concentrated in the use of
+        frontier reasoning models to solve well-specified problems through the medium of language,
+        narrow, specialized models remain an important component of the AI for math ecosystem. In
+        contrast to large language models, specialized models are usually trained directly on the
+        mathematical objects themselves (e.g., graphs, sequences of numbers) rather than the textual
+        descriptions that characterize these objects. However, the common practice of training
+        specialists from scratch may limit their ability to develop domain-aware representations
+        that capture the multifaceted nature of mathematics. In this paper, we describe an approach
+        to pretraining for permutation-focused tasks in algebraic combinatorics. We introduce
+        PermuFormer, an autoregressive transformer trained on a 2.8 billion token multi-task,
+        multi-encoding corpus. We show that PermuFormer is an effective starting point for
+        fine-tuning on basic tasks unseen during pretraining and more complex research-level tasks,
+        frequently outperforming the same architecture trained from scratch, baseline MLPs, and a
+        fine-tuned generic language model of comparable size. We also analyze some of the internal
+        mechanisms by which PermuFormer learns to solve training tasks. For example, we show that
+        while some tasks can be linearly decoded directly from the internal representation of the
+        prompt, other tasks require multiple rounds of generation before the answer can be decoded.
+      url: https://arxiv.org/abs/2609.25438
+      linkLabel: arXiv:2609.25438
+    - venues:
+        - name: arXiv Preprint
       title: "TheoremGraph: Bridging Formal and Informal Mathematics"
       authors: Simon Kurgan, Evan Wang, Eric Leonen, Sophie Szeto, Luke Alexander, Artemii Remizov, Jarod
         Alper, Giovanni Inchiostro, Vasily Ilin
@@ -315,6 +412,17 @@
   description: Mathlib pull requests and Lean projects.
   countsAsPaper: false
   items:
+    - venues:
+        - name: NeurIPS 2026, VeriCodeGen Workshop
+          badge: 1st place, closed-source LLM track
+      title: Lean Refactor Arena
+      authors: Evan Wang, Kedar Chintalapati, David Javnozon, Chuhan Li
+      abstract: >-
+        The UW Math AI Lab team competed as “math-ai.” Its agents shorten Lean 4 proofs and reduce
+        elaboration costs while preserving the theorem statement. Each revised proof must compile
+        on every Lean toolchain that accepted the original.
+      url: https://github.com/aurasoph/lean-refactor
+      linkLabel: Code
     # Credits, dates, and archive sources: docs/research-artifact-sources.md.
     - venues:
         - name: Mathlib Contribution, 2026
