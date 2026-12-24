@@ -1,4 +1,4 @@
-import {tasks, validate} from './model.js?v=2';
+import {tasks, validate} from './model.js?v=3';
 
 const reader='Michael_Z';
 const encoder=new TextEncoder();
@@ -14,9 +14,9 @@ async function openBox(key,aad,bytes){
 }
 
 // The private link supplies a random secret in its fragment. Public names never grant access.
-export async function openReview(original,password,fragment,bytes,legacy=false){
-  const version=legacy?'mh-assisted-1':'mh-assisted-2';
-  const fields=legacy?['discourse','paragraph','nominal','passive','hedge']:tasks;
+export async function openReview(original,password,fragment,bytes,release=3){
+  const version=`mh-assisted-${release}`;
+  const fields=release===1?['discourse','paragraph','nominal','passive','hedge']:tasks;
   const label=(manifest,kind)=>encoder.encode(`${version}/${manifest}/${reader}/${kind}`);
   if(!/^[a-f0-9]{64}$/.test(fragment)||original.version!=='mh-spans-1')throw Error('Invalid link');
   const material=await crypto.subtle.importKey('raw',encoder.encode(fragment+'\n'+password),'PBKDF2',false,['deriveKey']);
@@ -33,7 +33,7 @@ export async function openReview(original,password,fragment,bytes,legacy=false){
   }
   check({reader,version,manifest,updated:new Date().toISOString(),answers:suggestions});
   if(Object.values(suggestions).some(row=>Object.values(row).some(a=>a.status!=='draft')))throw Error('Expected drafts');
-  const storageKey=`mh-assisted-v${legacy?1:2}/${manifest}/${reader}`;
+  const storageKey=`mh-assisted-v${release}/${manifest}/${reader}`;
   const aad=label(manifest,'save');
   return {
     study,reader,suggestions,storageKey,

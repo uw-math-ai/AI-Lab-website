@@ -1,5 +1,5 @@
 import {openArchive} from './archive.js?v=spans1';
-import {tasks, fresh, answered, ordered, range, mark, toggleParagraph, complete, validate, carryForward} from './model.js?v=2';
+import {tasks, fresh, answered, ordered, range, mark, toggleParagraph, complete, validate, carryForward} from './model.js?v=3';
 
 const $=id=>document.getElementById(id);
 const icon=path=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="${path}"/></svg>`;
@@ -34,20 +34,21 @@ const labels={
     name:'Hedge',title:'Where does the author hedge a claim?',
     hint:'Mark the words that qualify how certain or precise the claim is.',
     none:'No hedges',yes:'Next',
-    help:'<p>Would removing these words make the author sound more certain or more precise? Mark “may” when it expresses uncertainty. Skip it when it grants permission.</p><p>Skip mathematical hypotheses. The next question covers possible misunderstandings.</p>'
+    help:'<p>Would removing these words make the author sound more certain or more precise? Mark “may” when it expresses uncertainty. Skip it when it grants permission.</p><p>Skip mathematical hypotheses.</p>'
   },
   defensive:{
-    name:'Defensive clarification',short:'Clarification',title:'Where does the author rule out a misunderstanding?',
-    hint:'Mark just the phrase or clause that rules it out.',
+    name:'Defensive writing',title:'Where does the author sound defensive?',
+    hint:'Mark any detail given disproportionate emphasis in anticipation of an objection. Even a necessary detail can count.',
     none:'None',yes:'Next passage',
-    help:'<p>What might the reader have misunderstood? Mark the words that explicitly correct that reading. A negative statement alone is not enough.</p><p>A hedge qualifies certainty or precision. A clarification can be categorical. A sentence can contain both.</p>'
+    help:'<p>Consider the passage as a whole. Does the author spend too much time justifying a point or keep reassuring the reader about it? If several phrases together create that impression, mark each one separately.</p><p>A brief clarification alone is not enough. A hedge qualifies certainty or precision.</p>'
   }
 };
 const statusLabels={done:'Done',flag:'Flagged',unclear:'Can’t tell',draft:'In progress'};
 let archive,study,state,items=[],pos=0,taskIndex=0,pending=null,drag=null,undo=[],storageOK=true,changed=false,conflict=false;
 let noticeTimer,pageURL,pageRequest=0,incoming=null,reviewed=false,atEnd=false;
 const privateLink=new URLSearchParams(location.search).get('review')==='Michael_Z';
-let priorReview=null, assisted=null, saving=false, revision=0;
+const priorReviews=new Map();
+let assisted=null, saving=false, revision=0;
 if(privateLink){
   document.title='Michael Z. · AI-assisted review';
   document.querySelector('#gate .kicker').textContent='MetaHarness · Michael Z.';
@@ -57,8 +58,8 @@ if(privateLink){
   statusLabels.draft='Awaiting review';
 }
 const item=()=>items[pos], task=()=>tasks[taskIndex];
-const oldKey=reader=>`mh/${study.manifest}/${reader}`;
-const key=reader=>assisted?.storageKey??`mh/v2/${study.manifest}/${reader}`;
+const oldKey=(reader,n)=>`mh/${n===1?"":"v2/"}${study.manifest}/${reader}`;
+const key=reader=>assisted?.storageKey??`mh/v3/${study.manifest}/${reader}`;
 const answer=(it=item(),name=task())=>state.answers[it.id]?.[name];
 const selected=()=> (answer()?.spans || []).filter(s=>s[2]!=='object');
 const count=(it,s=state)=>tasks.filter(name=>answered(s.answers[it.id]?.[name])).length;
@@ -105,8 +106,8 @@ $('unlock').onsubmit=async ev=>{
     if(data.version!=='mh-spans-1'||!window.katex)throw Error('The study could not load. Refresh the page and try again.');
     archive=pack;
     if(privateLink){
-      const {openReview}=await import('./assisted.js?v=2');
-      const response=await fetch(new URL('assisted-v2.bin',import.meta.url),{cache:'no-store'});
+      const {openReview}=await import('./assisted.js?v=3');
+      const response=await fetch(new URL('assisted-v3.bin',import.meta.url),{cache:'no-store'});
       if(!response.ok)throw Error('Could not load draft');
       try{
         assisted=await openReview(data,$('password').value,location.hash.slice(1),new Uint8Array(await response.arrayBuffer()));
@@ -122,22 +123,33 @@ $('unlock').onsubmit=async ev=>{
         $('error').textContent='Couldn’t open the saved draft. Your edits are unchanged.';
         return;
       }
-      // Previous reviews stay encrypted under their original key. Export is optional.
-      let prior;
-      try{prior=localStorage.getItem(`mh-assisted-v1/${study.manifest}/Michael_Z`)}catch{storageOK=false}
-      if(prior)try{
-        const previous=await fetch(new URL('assisted.bin',import.meta.url));
-        const old=await openReview(data,$('password').value,location.hash.slice(1),new Uint8Array(await previous.arrayBuffer()),true);
-        priorReview=old.packet(await old.read(prior));
-        if(!saved)saved=carryForward(study,priorReview.review,assisted.suggestions);
-      }catch{
-        toast('Couldn’t load the earlier review. Its saved copy is unchanged.');
+      // Preserve both earlier exports. Only the latest available version supplies answers.
+      priorReviews.clear();
+      for(const n of [2,1]){
+        let prior;
+        try{prior=localStorage.getItem(`mh-assisted-v${n}/${study.manifest}/Michael_Z`)}catch{storageOK=false}
+        if(!prior)continue;
+        try{
+          const url=new URL(n===2?'assisted-v2.bin':'assisted.bin',import.meta.url);
+          const previous=await fetch(url);
+          if(!previous.ok)throw Error();
+          const old=await openReview(data,$('password').value,location.hash.slice(1),new Uint8Array(await previous.arrayBuffer()),n);
+          const review=await old.read(prior);
+          priorReviews.set(n,old.packet(review));
+          if(!saved)saved=carryForward(study,review,assisted.suggestions);
+        }catch{
+          if(!saved){
+            $('error').textContent='Couldn’t load your previous review. Your edits are unchanged. Try again.';
+            return;
+          }
+          toast('Couldn’t load the earlier export. Its saved copy is unchanged.');
+        }
       }
       $('draftbar').hidden=false;
       replaceState(assisted.reader,saved);
     }else{
       // The release version refers to the questions. The manifest identifies the passages.
-      study={...data,version:'mh-spans-2',readers:{Ting:data.readers.Ting,Michael_T:data.readers.Michael_T}};
+      study={...data,version:'mh-spans-3',readers:{Ting:data.readers.Ting,Michael_T:data.readers.Michael_T}};
       choose();
     }
     $('password').value='';
@@ -158,13 +170,16 @@ function read(reader) {
     if(saved.reader!==reader)throw Error('Wrong reader');
     return saved;
   }
-  let old;
-  try{old=localStorage.getItem(oldKey(reader))}catch{storageOK=false}
-  if(old){
-    const previous=validate({...study,version:'mh-spans-1'},JSON.parse(old));
-    if(previous.reader!==reader)throw Error('Wrong reader');
-    return carryForward(study,previous);
+  for(const n of [2,1]){
+    let old;
+    try{old=localStorage.getItem(oldKey(reader,n))}catch{storageOK=false}
+    if(old)return carryForward(study,readPrevious(reader,n,old));
   }
+}
+function readPrevious(reader,n,raw){
+  const previous=validate({...study,version:`mh-spans-${n}`},JSON.parse(raw));
+  if(previous.reader!==reader)throw Error('Wrong reader');
+  return previous;
 }
 function choose() {
   $('nameError').textContent='';
@@ -235,18 +250,18 @@ function write(value,remember=true) {
   if(!atEnd)paint();
 }
 function draft(spans){write({status:'draft',spans})}
-function exportFile(previous=false){
+function exportFile(previous=0){
   if(!state)return;
   validate(study,state);
   let payload=assisted?assisted.packet(state):state;
   if(previous){
-    payload=assisted?priorReview:validate({...study,version:'mh-spans-1'},JSON.parse(localStorage.getItem(oldKey(state.reader))));
+    payload=assisted?priorReviews.get(previous):readPrevious(state.reader,previous,localStorage.getItem(oldKey(state.reader,previous)));
     if(!payload)return;
   }
   const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download=`MetaHarness-${previous?"v1-":""}${assisted?"AI-assisted-":""}${state.reader}-${state.updated.slice(0,19).replaceAll(':','-')}.json`;
+  a.download=`MetaHarness-${previous?"v"+previous+"-":""}${assisted?"AI-assisted-":""}${state.reader}-${state.updated.slice(0,19).replaceAll(':','-')}.json`;
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   if(!previous)changed=false;
@@ -301,8 +316,10 @@ function go(x) {
   $('prompt').focus({preventScroll:true});
 }
 function advance(){
-  if(reviewed && firstOpen()===-1){finish();return}
-  go(index()+1);
+  // Skip completed answers carried over from earlier reviews. Back and the picker still reach them.
+  let next=index()+1;
+  while(next<items.length*tasks.length && answered(answer(items[Math.floor(next/tasks.length)],tasks[next%tasks.length])))next++;
+  go(next);
 }
 function finish() {
   atEnd=true;pending=null;undo=[];reviewed=true;
@@ -526,12 +543,14 @@ function revert(){
 }
 
 function menu(){
-  let older=!!priorReview;
-  if(!assisted)try{older=!!localStorage.getItem(oldKey(state.reader))}catch{}
+  const older=[2,1].filter(n=>{
+    if(assisted)return priorReviews.has(n);
+    try{return !!localStorage.getItem(oldKey(state.reader,n))}catch{return false}
+  });
   sheet(assisted?'Michael Z. · AI-assisted review':study.readers[state.reader],`<p class="bodyText">${total()} of ${items.length*tasks.length} questions reviewed. ${storageOK?'Saved in this browser. Export before you switch devices.':'Export your answers before leaving this page.'}</p>
     ${row('export',assisted?'Export review':'Export answers','',right)}
     ${row('import',assisted?'Import review':'Import answers','',right)}
-    ${older?row('previous','Export previous review (v1)','',right):''}
+    ${older.map(n=>row('previous',`Export previous review (v${n})`,n,right)).join('')}
     ${row('picker','Review passages','',right)}
     ${assisted?'':row('switch','Switch reader','',right)}
     ${row('lock','Lock study','',right)}`);
@@ -613,7 +632,7 @@ document.addEventListener('click',ev=>{
       sheet('Flag this question?',`<p>Flag this question if it doesn’t make sense for this passage. Your marks for this question won’t count toward agreement.</p>
         <button class="primary" data-act="confirmFlag">Flag and continue</button>${row('close','Cancel')}`);break;
     case 'confirmFlag':write({status:'flag',spans:selected()});advance();break;
-    case 'previous':exportFile(true);break;
+    case 'previous':exportFile(+v);break;
     case 'export':exportFile();break;
     case 'import':$('file').click();break;
     case 'replace':

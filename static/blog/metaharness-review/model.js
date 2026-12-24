@@ -83,11 +83,13 @@ export function validate(study,input) {
   return input;
 }
 
-// The printed passages are unchanged. Never reinterpret old noun or hedge labels.
+// Version 3 changes only defensive writing. Version 1 also predates shorthand and revised hedges.
 export function carryForward(study,old,suggestions={}) {
+  const keep=['discourse','paragraph','passive'];
+  if(old.version==='mh-spans-2'||old.version==='mh-assisted-2')keep.push('shorthand','hedge');
   const answers=structuredClone(suggestions);
   for(const [id,row] of Object.entries(old.answers)){
-    for(const t of ['discourse','paragraph','passive']){
+    for(const t of keep){
       if(row[t]) (answers[id]??={})[t]=row[t];
     }
   }
