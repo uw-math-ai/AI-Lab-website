@@ -31,3 +31,16 @@ node scripts/check-passage-archive.mjs /private/review.zip /private/new-package
 ~~~
 
 After verification, copy the new encrypted generation and its package.json to static/blog/metaharness-review/passages/. Check the site on a narrow screen and on a laptop. Test grades belong on a local test origin only.
+
+## Private review for Michael Z.
+
+Use the private link on the device where you want to review the suggested marks. Enter the usual study password. Each question starts unconfirmed. Tap a highlight to remove it, mark any omissions, then confirm. Open Michael Z. to export or import an AI-assisted review. Progress stays in that browser. Keep the complete link and the export private.
+
+The standard study link opens the blind review for every profile. The private link carries a separate secret in its URL fragment. The app uses that secret and the study password to open the encrypted suggestions and local edits. The private export includes the original suggestions and the reviewed marks. It is excluded from independent human agreement.
+
+For a new packet, run the following commands from the website checkout. Supply the password on standard input. Keep the link, manifest and plaintext suggestions outside the repository. Replacing the encrypted file invalidates the earlier link, so collect outstanding exports first.
+
+~~~sh
+node --test scripts/test-passage-model.mjs scripts/test-assisted-review.mjs
+node scripts/package-assisted-review.mjs /private/manifest.json /private/marks.json /private/assisted.bin > /private/link.txt
+~~~

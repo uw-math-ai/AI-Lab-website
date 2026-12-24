@@ -9,9 +9,9 @@
   <title>Passage review · Math AI Lab</title>
   <link rel="icon" href="../../logos/math-ai-mark.svg">
   <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="study.css?v=1">
+  <link rel="stylesheet" href="study.css?v=3">
   <script defer src="../../vendor/katex/katex.min.js"></script>
-  <script type="module" src="study.js?v=2"></script>
+  <script type="module" src="study.js?v=3"></script>
 </head>
 <body>
   <div class="brand" id="brand"><img src="../../logos/math-ai-mark.svg" width="36" height="36" alt="">Math AI Lab</div>
@@ -50,6 +50,8 @@
       </div>
       <h1 id="prompt" tabindex="-1"></h1>
       <p id="hint"></p>
+      <div id="draftbar" hidden><span id="origin"></span><span id="progress"></span></div>
+      <button id="restore" data-act="restore" hidden>Restore AI marks</button>
       <section id="paper" aria-label="Passage"></section>
       <div class="between secondary">
         <button data-act="page" id="original">View printed page</button>

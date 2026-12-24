@@ -1,0 +1,43 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {openReview} from '../static/blog/metaharness-review/assisted.js';
+import {tasks,validate} from '../static/blog/metaharness-review/model.js';
+
+test('Michael Z. draft requires the private link and study password, with separate encrypted progress',async t=>{
+  const tmp=mkdtempSync(join(tmpdir(),'assisted-'));
+  t.after(()=>rmSync(tmp,{recursive:true,force:true}));
+  const study={manifest:'test-study',version:'mh-spans-1',readers:{Michael_Z:'Michael Z.',Michael_T:'Michael T.',Ting:'Ting'},
+    items:[{id:'sample',tokens:[{p:0,t:'sample'}]}]};
+  const answers={sample:Object.fromEntries(tasks.map(k=>[k,{status:'draft',spans:[]}]))};
+  answers.sample.discourse.spans.push([0,1,'meta']);
+  const inputs=['study','marks','out'].map(n=>join(tmp,n));
+  writeFileSync(inputs[0],JSON.stringify(study));
+  writeFileSync(inputs[1],JSON.stringify(answers));
+  const pass='test-only';
+  const link=execFileSync(process.execPath,[fileURLToPath(new URL('./package-assisted-review.mjs',import.meta.url)),...inputs],{input:pass,encoding:'utf8'});
+  const secret=new URL(link).hash.slice(1);
+  const bytes=new Uint8Array(readFileSync(inputs[2]));
+  for(const key of ['', 'bad', '0'.repeat(64)])await assert.rejects(openReview(study,pass,key,bytes));
+  await assert.rejects(openReview(study,'wrong',secret,bytes));
+  await assert.rejects(openReview({...study,manifest:'other'},pass,secret,bytes));
+  const app=await openReview(study,pass,secret,bytes);
+  assert.deepEqual(Object.keys(app.study.readers),['Michael_Z']);
+  assert.deepEqual(app.suggestions,answers);
+  const review={version:app.study.version,reader:app.reader,manifest:study.manifest,answers:structuredClone(answers),updated:new Date().toISOString()};
+  review.answers.sample.discourse.status='done';
+  const raw=await app.seal(JSON.stringify(review));
+  assert.ok(!raw.includes('discourse'));
+  assert.deepEqual(await app.read(raw),review);
+  const packet=app.packet(review);
+  assert.equal(packet.independent,false);
+  assert.deepEqual(app.unpack(packet),review);
+  assert.equal(packet.suggestions.sample.discourse.status,'draft');
+  assert.throws(()=>validate(study,packet));
+  assert.throws(()=>validate(study,packet.review));
+  for(const reader of ['Ting','Michael_T'])assert.throws(()=>app.unpack({...packet,review:{...review,reader}}));
+});

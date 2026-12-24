@@ -159,3 +159,12 @@ dialog.large{width:min(970px,98vw);max-height:94dvh;padding-inline:12px}
  .brand{padding-block:5px}
  .welcome{margin-top:10px}
 }
+#draftbar{display:flex;justify-content:space-between;gap:5px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
+#origin{border-radius:6px;color:#603e03;background:#fff0c5;padding:4px 8px;font-weight:620}
+#restore{color:var(--accent);font-size:14px;padding:4px 0}
+#draftbar:not([hidden])~#paper{margin-top:10px}
+@media(max-width:370px){
+  #draftbar{font-size:12px}
+  .bar{padding-inline:10px}
+  #menu,#picker{font-size:13px;gap:3px}
+}

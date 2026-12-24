@@ -40,7 +40,18 @@ const labels={
 const statusLabels={done:'Done',flag:'Flagged',unclear:'Can’t tell',draft:'In progress'};
 let archive,study,state,items=[],pos=0,taskIndex=0,pending=null,drag=null,undo=[],storageOK=true,changed=false,conflict=false;
 let noticeTimer,pageURL,pageRequest=0,incoming=null,reviewed=false,atEnd=false;
-const item=()=>items[pos], task=()=>tasks[taskIndex], key=reader=>`mh/${study.manifest}/${reader}`;
+const privateLink=new URLSearchParams(location.search).get('review')==='Michael_Z';
+let assisted=null, saving=false, revision=0;
+if(privateLink){
+  document.title='Michael Z. · AI-assisted review';
+  document.querySelector('#gate .kicker').textContent='MetaHarness · Michael Z.';
+  document.querySelector('#gate h1').textContent='AI-assisted review';
+  document.querySelector('#gate p').textContent='Check the suggested marks for 20 passages. Your edits stay separate from the blind study.';
+  $('open').textContent='Open draft →';
+  statusLabels.draft='Awaiting review';
+}
+const item=()=>items[pos], task=()=>tasks[taskIndex];
+const key=reader=>assisted?.storageKey??`mh/${study.manifest}/${reader}`;
 const answer=(it=item(),name=task())=>state.answers[it.id]?.[name];
 const selected=()=> (answer()?.spans || []).filter(s=>s[2]!=='object');
 const count=(it,s=state)=>tasks.filter(name=>answered(s.answers[it.id]?.[name])).length;
@@ -85,14 +96,37 @@ $('unlock').onsubmit=async ev=>{
     const pack=await openArchive($('password').value,new URL('./passages/',import.meta.url));
     const data=JSON.parse(await (await pack.file(pack.manifest.entry)).text());
     if(data.version!=='mh-spans-1'||!window.katex)throw Error('The study could not load. Refresh the page and try again.');
-    archive=pack;study=data;
+    archive=pack;
+    if(privateLink){
+      const {openReview}=await import('./assisted.js?v=1');
+      const response=await fetch(new URL('assisted.bin',import.meta.url),{cache:'no-store'});
+      if(!response.ok)throw Error('Could not load draft');
+      try{
+        assisted=await openReview(data,$('password').value,location.hash.slice(1),new Uint8Array(await response.arrayBuffer()));
+      }catch{
+        $('error').textContent='Open the complete private link for Michael Z. to access this draft.';
+        return;
+      }
+      study=assisted.study;
+      let raw;
+      try{raw=localStorage.getItem(assisted.storageKey)}catch{storageOK=false}
+      let saved;
+      if(raw)try{saved=await assisted.read(raw)}catch{
+        $('error').textContent='Couldn’t open the saved draft. Your edits are unchanged.';
+        return;
+      }
+      $('draftbar').hidden=false;
+      replaceState(assisted.reader,saved);
+    }else{
+      study=data;
+      choose();
+    }
     $('password').value='';
-    choose();
   }catch(e){
     $('error').textContent=e.message.includes('password')?e.message:'Couldn’t load the study. Check your connection and try again.';
     $('password').select();
   }finally{
-    $('open').disabled=false;$('open').textContent='Open study →';
+    $('open').disabled=false;$('open').textContent=privateLink?'Open draft →':'Open study →';
   }
 };
 
@@ -117,7 +151,7 @@ function choose() {
 }
 function replaceState(reader,data) {
   const first=!data;
-  state=data||{reader,version:study.version,manifest:study.manifest,updated:new Date().toISOString(),answers:{}};
+  state=data||{reader,version:study.version,manifest:study.manifest,updated:new Date().toISOString(),answers:assisted?structuredClone(assisted.suggestions):{}};
   items=ordered(study,reader);
   storageOK=true;changed=false;conflict=false;reviewed=false;undo=[];
   $('menu').innerHTML=study.readers[reader]+' '+down;
@@ -134,25 +168,35 @@ function replaceState(reader,data) {
   go(resume);
   if(!storageOK)toast('Storage unavailable. Export your answers before leaving.');
 }
-function save() {
+async function save() {
   state.updated=new Date().toISOString();changed=true;
   if(!conflict){
-    try{localStorage.setItem(key(state.reader),JSON.stringify(state));storageOK=true}
-    catch{storageOK=false}
+    const current=++revision;
+    try{
+      const json=JSON.stringify(state);
+      if(assisted){saving=true;savedText()}
+      const value=assisted?await assisted.seal(json):json;
+      // A later edit or another tab may have superseded this write.
+      if(current!==revision||conflict)return;
+      localStorage.setItem(key(state.reader),value);
+      storageOK=true;
+    }catch{if(current===revision)storageOK=false}
+    finally{if(current===revision)saving=false}
   }
   savedText();
 }
 function savedText(){
   $('saved').classList.toggle('warning',!storageOK);
-  $('saved').textContent=!storageOK?'Export to save':Object.keys(state.answers).length?'Saved':'';
+  const hasProgress=assisted?(changed||total()):Object.keys(state.answers).length;
+  $('saved').textContent=!storageOK?'Export to save':saving?'Saving…':hasProgress?'Saved':'';
 }
 window.addEventListener('storage',ev=>{
   if(!state||ev.key!==key(state.reader)||ev.newValue===JSON.stringify(state))return;
-  conflict=true;storageOK=false;savedText();
+  conflict=true;saving=false;storageOK=false;savedText();
   toast('Another tab changed your answers. Export this copy before closing.');
 });
 window.addEventListener('beforeunload',ev=>{
-  if(changed&&!storageOK){ev.preventDefault();ev.returnValue=''}
+  if(changed&&(!storageOK||saving)){ev.preventDefault();ev.returnValue=''}
 });
 function write(value,remember=true) {
   if(remember)undo.push(answer()||fresh());
@@ -164,10 +208,10 @@ function draft(spans){write({status:'draft',spans})}
 function exportFile(){
   if(!state)return;
   validate(study,state);
-  const blob=new Blob([JSON.stringify(state)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify(assisted?assisted.packet(state):state)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download=`MetaHarness-${state.reader}-${state.updated.slice(0,19).replaceAll(':','-')}.json`;
+  a.download=`MetaHarness-${assisted?"AI-assisted-":""}${state.reader}-${state.updated.slice(0,19).replaceAll(':','-')}.json`;
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   changed=false;
@@ -179,7 +223,8 @@ $('file').onchange=async ev=>{
   if(!f)return;
   try{
     if(f.size>3e6)throw Error();
-    incoming=validate(study,JSON.parse(await f.text()));
+    const file=JSON.parse(await f.text());
+    incoming=assisted?assisted.unpack(file):validate(study,file);
     if(state&&incoming.reader!==state.reader){
       incoming=null;
       sheet('Different reader','<p>Choose the name on the file before importing it.</p>');
@@ -192,7 +237,7 @@ $('file').onchange=async ev=>{
       <p>Saved ${new Date(incoming.updated).toLocaleString()}.</p>
       ${warn?'<p>This replaces the answers saved for this reader on this device. Export the current copy first if you need both.</p>':''}
       <button class="primary" data-act="replace">${warn?'Replace saved answers':'Open answers'}</button>`);
-  }catch{incoming=null;sheet('Couldn’t open file','<p>Choose a JSON file exported from this passage review. Your saved answers are unchanged.</p>')}
+  }catch{incoming=null;sheet('Couldn’t open file',assisted?'<p>Choose a JSON export from Michael Z.’s AI-assisted review.</p>':'<p>Choose a JSON file exported from this passage review. Your saved answers are unchanged.</p>')}
 };
 
 function firstOpen() {
@@ -229,10 +274,10 @@ function finish() {
   const responses=Object.values(state.answers).flatMap(x=>Object.values(x));
   const flags=responses.filter(a=>a.status==='flag').length,uncertain=responses.filter(a=>a.status==='unclear').length;
   $('finish').innerHTML=`<div class="kicker">${study.readers[state.reader]} · All ${items.length} passages</div>
-    <h1>Review complete</h1>
+    <h1>${assisted?'AI-assisted review complete':'Review complete'}</h1>
     <p>${total()-flags-uncertain} answered · ${flags} flagged · ${uncertain} uncertain</p>
-    <p style="margin-top:16px">Export your answers and send the JSON file privately to the study coordinator. The website doesn’t submit them for you.</p>
-    <button class="primary" data-act="export">Export answers</button>
+    <p style="margin-top:16px">${assisted?'Export your AI-assisted review. Keep it separate from independent human annotations.':'Export your answers and send the JSON file privately to the study coordinator. The website doesn’t submit them for you.'}</p>
+    <button class="primary" data-act="export">${assisted?"Export review":"Export answers"}</button>
     <div class="stack">${row('picker','Review passages','',right)}${row('menu','More options','',right)}</div>`;
   show('finish');
 }
@@ -331,7 +376,17 @@ function paint(){
     });
     shade(pending,pending);
   }
-  $('undo').disabled=!undo.length&&pending===null&&!spans.length;
+  $('undo').disabled=!undo.length&&pending===null&&(!!assisted||!spans.length);
+  if(assisted){
+    const original=assisted.suggestions[item().id][t].spans;
+    const same=JSON.stringify(spans)===JSON.stringify(original);
+    $('restore').hidden=same;
+    const summary=spans.length?spans.length+(spans.length===1?' mark':' marks'):
+      t==='discourse'?'all object level':t==='paragraph'?'neither':'none';
+    const source=status==='draft'?(same?'AI draft':'Edited draft'):'AI-assisted · '+statusLabels[status];
+    $('origin').textContent=source+' · '+summary;
+    $('progress').textContent=total()+' / 100 reviewed';
+  }
   $('flag').textContent=status==='flag'?'Remove flag':'Flag question';
   $('flag').setAttribute('aria-pressed',status==='flag');
   $('unclear').setAttribute('aria-pressed',status==='unclear');
@@ -340,6 +395,7 @@ function paint(){
   if(t==='discourse'&&spans.reduce((n,s)=>n+s[1]-s[0],0)===words.length)label='All metalevel';
   if(t==='hedge'&&last&&spans.length)label='Finish';
   if(t==='paragraph'&&!spans.length&&paragraphs.length>1)label='Neither applies';
+  if(assisted&&spans.length)label=last?'Finish':'Confirm';
   $('next').disabled=pending!==null;
   $('next').innerHTML=label+' '+(last?tick:right);
   $('instruction').classList.toggle('active',pending!==null||status==='unclear'||status==='flag');
@@ -433,15 +489,15 @@ paper.addEventListener('keydown',ev=>{
 function revert(){
   if(pending!==null){pending=null;paint();return}
   if(undo.length)write(undo.pop(),false);
-  else if(selected().length)draft(selected().slice(0,-1));
+  else if(!assisted&&selected().length)draft(selected().slice(0,-1));
 }
 
 function menu(){
-  sheet(study.readers[state.reader],`<p class="bodyText">${total()} of ${items.length*tasks.length} questions reviewed. ${storageOK?'Saved in this browser. Export before you switch devices.':'Export your answers before leaving this page.'}</p>
-    ${row('export','Export answers','',right)}
-    ${row('import','Import answers','',right)}
+  sheet(assisted?'Michael Z. · AI-assisted review':study.readers[state.reader],`<p class="bodyText">${total()} of ${items.length*tasks.length} questions reviewed. ${storageOK?'Saved in this browser. Export before you switch devices.':'Export your answers before leaving this page.'}</p>
+    ${row('export',assisted?'Export review':'Export answers','',right)}
+    ${row('import',assisted?'Import review':'Import answers','',right)}
     ${row('picker','Review passages','',right)}
-    ${row('switch','Switch reader','',right)}
+    ${assisted?'':row('switch','Switch reader','',right)}
     ${row('lock','Lock study','',right)}`);
 }
 function picker(){
@@ -487,9 +543,16 @@ document.addEventListener('click',ev=>{
   const v=el.dataset.value;
   switch(el.dataset.act){
     case 'close':$('sheet').close();break;
-    case 'lock':if(canLeave()){changed=false;window.location.reload()}break;
-    case 'reader':try{replaceState(v,read(v))}catch{$('nameError').textContent='Couldn’t open your saved answers. Your file is unchanged.'}break;
-    case 'switch':if(canLeave()){state=null;changed=false;choose()}break;
+    case 'lock':
+      if(saving){toast('Finishing your save. Try again in a moment.');break}
+      if(canLeave()){
+        changed=false;
+        if(privateLink)location.replace(location.pathname);
+        else window.location.reload();
+      }
+      break;
+    case 'reader':if(privateLink)return;try{replaceState(v,read(v))}catch{$('nameError').textContent='Couldn’t open your saved answers. Your file is unchanged.'}break;
+    case 'switch':if(!privateLink&&canLeave()){state=null;changed=false;choose()}break;
     case 'menu':menu();break;
     case 'help':sheet(labels[task()].name,labels[task()].help+
       (['discourse','passive','hedge'].includes(task())?'<p>Drag across a phrase or tap its first and last words. Tap twice for a single word. Tap a highlight to remove it.</p>':'')+
@@ -502,6 +565,7 @@ document.addEventListener('click',ev=>{
     case 'step':go(pos*tasks.length+Number(v));break;
     case 'back':go(index()-1);break;
     case 'undo':revert();break;
+    case 'restore':if(assisted)draft(structuredClone(assisted.suggestions[item().id][task()].spans));break;
     case 'page':viewPage(v===undefined?item().pages.length-1:+v);break;
     case 'paragraph':draft(toggleParagraph(item(),selected(),+el.dataset.p,v));break;
     case 'next':
