@@ -1,8 +1,8 @@
 // Token ranges are zero-based and half-open. Math expressions are indivisible.
-export const tasks = ['discourse', 'paragraph', 'nominal', 'passive', 'hedge'];
+export const tasks = ['discourse', 'paragraph', 'shorthand', 'passive', 'hedge', 'defensive'];
 export const allowed = {
   discourse: ['meta', 'object'], paragraph: ['intuition', 'example'],
-  nominal: ['nominal'], passive: ['passive'], hedge: ['hedge']
+  shorthand: ['shorthand'], passive: ['passive'], hedge: ['hedge'], defensive: ['defensive']
 };
 export const fresh = () => ({status:'draft', spans:[]});
 export const answered = a => Boolean(a && a.status !== 'draft');
@@ -51,6 +51,8 @@ export function ordered(study,reader) {
 function record(obj) {return obj && typeof obj==='object' && !Array.isArray(obj);}
 function exact(obj,keys) {return record(obj) && Object.keys(obj).sort().join('|')===keys;}
 export function validate(study,input) {
+  const legacy=['mh-spans-1','mh-assisted-1'].includes(study.version);
+  const fields=legacy?['discourse','paragraph','nominal','passive','hedge']:tasks;
   const fail = () => {throw Error('This answer file is incomplete or belongs to a different study.');};
   if (!exact(input,'answers|manifest|reader|updated|version') || input.version!==study.version ||
       input.manifest!==study.manifest || typeof input.reader!=='string' || !Object.hasOwn(study.readers,input.reader) ||
@@ -59,14 +61,14 @@ export function validate(study,input) {
     const item=study.items.find(i=>i.id===id);
     if (!item || !record(tasksForItem)) fail();
     for (const [task,v] of Object.entries(tasksForItem)) {
-      if (!tasks.includes(task) || !exact(v,'spans|status') ||
+      if (!fields.includes(task) || !exact(v,'spans|status') ||
           !['draft','done','flag','unclear'].includes(v.status) || !Array.isArray(v.spans)) fail();
       let cursor=0;
       const seen=new Set();
       for (const s of v.spans) {
         if (!Array.isArray(s) || s.length!==3) fail();
         const [a,b,label]=s;
-        if (!Number.isInteger(a)||!Number.isInteger(b)||a<0||a>=b||b>item.tokens.length||!allowed[task].includes(label)) fail();
+        if (!Number.isInteger(a)||!Number.isInteger(b)||a<0||a>=b||b>item.tokens.length||!(task==='nominal'?['nominal']:allowed[task]).includes(label)) fail();
         if (task==='paragraph') {
           const [lo,hi]=range(item,item.tokens[a].p);
           if (a!==lo||b!==hi||seen.has(a+label)) fail();
@@ -79,4 +81,15 @@ export function validate(study,input) {
     }
   }
   return input;
+}
+
+// The printed passages are unchanged. Never reinterpret old noun or hedge labels.
+export function carryForward(study,old,suggestions={}) {
+  const answers=structuredClone(suggestions);
+  for(const [id,row] of Object.entries(old.answers)){
+    for(const t of ['discourse','paragraph','passive']){
+      if(row[t]) (answers[id]??={})[t]=row[t];
+    }
+  }
+  return validate(study,{...old,version:study.version,answers});
 }

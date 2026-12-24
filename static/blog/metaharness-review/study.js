@@ -1,5 +1,5 @@
 import {openArchive} from './archive.js?v=spans1';
-import {tasks, fresh, answered, ordered, range, mark, toggleParagraph, complete, validate} from './model.js?v=1';
+import {tasks, fresh, answered, ordered, range, mark, toggleParagraph, complete, validate, carryForward} from './model.js?v=2';
 
 const $=id=>document.getElementById(id);
 const icon=path=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="${path}"/></svg>`;
@@ -18,11 +18,11 @@ const labels={
     none:'Neither',yes:'Next',
     help:'<p>Mark the whole paragraph that gives intuition or an example. Keep both labels if both apply. If neither applies, leave both labels unselected.</p>'
   },
-  nominal:{
-    name:'Nominalization',title:'Which nouns are nominalizations?',
-    hint:'Mark each noun that expresses an action or quality.',
+  shorthand:{
+    name:'Nonstandard shorthand',short:'Shorthand',title:'Where do the modifiers stack up unnaturally?',
+    hint:'Mark the whole noun phrase. Skip established terms and central new definitions introduced earlier in the paper.',
     none:'None',yes:'Next',
-    help:'<p>Mark the noun in context. A suffix such as “-tion” supplies a candidate.</p>'
+    help:'<p>Would the phrase read more naturally with “of”, “in” or “for” to show how its parts relate? Include the noun and its modifiers.</p><p>A local definition or a name for a lemma alone does not make a term central to the paper. If you need more context, check the printed page or choose “Can’t tell”.</p>'
   },
   passive:{
     name:'Passive voice',title:'Which verb phrases are passive?',
@@ -31,17 +31,23 @@ const labels={
     help:'<p>Decide whether the participle is part of a passive construction or functions as an adjective.</p>'
   },
   hedge:{
-    name:'Hedge',title:'Which words or phrases are hedges?',
-    hint:'Mark each word or phrase that qualifies a claim.',
-    none:'No hedges',yes:'Next passage',
-    help:'<p>Mark “we expect” as one phrase. Mark “may” when it expresses uncertainty. Omit it when it grants permission.</p>'
+    name:'Hedge',title:'Where does the author hedge a claim?',
+    hint:'Mark the words that qualify how certain or precise the claim is.',
+    none:'No hedges',yes:'Next',
+    help:'<p>Would removing these words make the author sound more certain or more precise? Mark “may” when it expresses uncertainty. Skip it when it grants permission.</p><p>Skip mathematical hypotheses. The next question covers possible misunderstandings.</p>'
+  },
+  defensive:{
+    name:'Defensive clarification',short:'Clarification',title:'Where does the author rule out a misunderstanding?',
+    hint:'Mark just the phrase or clause that rules it out.',
+    none:'None',yes:'Next passage',
+    help:'<p>What might the reader have misunderstood? Mark the words that explicitly correct that reading. A negative statement alone is not enough.</p><p>A hedge qualifies certainty or precision. A clarification can be categorical. A sentence can contain both.</p>'
   }
 };
 const statusLabels={done:'Done',flag:'Flagged',unclear:'Can’t tell',draft:'In progress'};
 let archive,study,state,items=[],pos=0,taskIndex=0,pending=null,drag=null,undo=[],storageOK=true,changed=false,conflict=false;
 let noticeTimer,pageURL,pageRequest=0,incoming=null,reviewed=false,atEnd=false;
 const privateLink=new URLSearchParams(location.search).get('review')==='Michael_Z';
-let assisted=null, saving=false, revision=0;
+let priorReview=null, assisted=null, saving=false, revision=0;
 if(privateLink){
   document.title='Michael Z. · AI-assisted review';
   document.querySelector('#gate .kicker').textContent='MetaHarness · Michael Z.';
@@ -51,7 +57,8 @@ if(privateLink){
   statusLabels.draft='Awaiting review';
 }
 const item=()=>items[pos], task=()=>tasks[taskIndex];
-const key=reader=>assisted?.storageKey??`mh/${study.manifest}/${reader}`;
+const oldKey=reader=>`mh/${study.manifest}/${reader}`;
+const key=reader=>assisted?.storageKey??`mh/v2/${study.manifest}/${reader}`;
 const answer=(it=item(),name=task())=>state.answers[it.id]?.[name];
 const selected=()=> (answer()?.spans || []).filter(s=>s[2]!=='object');
 const count=(it,s=state)=>tasks.filter(name=>answered(s.answers[it.id]?.[name])).length;
@@ -98,8 +105,8 @@ $('unlock').onsubmit=async ev=>{
     if(data.version!=='mh-spans-1'||!window.katex)throw Error('The study could not load. Refresh the page and try again.');
     archive=pack;
     if(privateLink){
-      const {openReview}=await import('./assisted.js?v=1');
-      const response=await fetch(new URL('assisted.bin',import.meta.url),{cache:'no-store'});
+      const {openReview}=await import('./assisted.js?v=2');
+      const response=await fetch(new URL('assisted-v2.bin',import.meta.url),{cache:'no-store'});
       if(!response.ok)throw Error('Could not load draft');
       try{
         assisted=await openReview(data,$('password').value,location.hash.slice(1),new Uint8Array(await response.arrayBuffer()));
@@ -115,10 +122,22 @@ $('unlock').onsubmit=async ev=>{
         $('error').textContent='Couldn’t open the saved draft. Your edits are unchanged.';
         return;
       }
+      // Previous reviews stay encrypted under their original key. Export is optional.
+      let prior;
+      try{prior=localStorage.getItem(`mh-assisted-v1/${study.manifest}/Michael_Z`)}catch{storageOK=false}
+      if(prior)try{
+        const previous=await fetch(new URL('assisted.bin',import.meta.url));
+        const old=await openReview(data,$('password').value,location.hash.slice(1),new Uint8Array(await previous.arrayBuffer()),true);
+        priorReview=old.packet(await old.read(prior));
+        if(!saved)saved=carryForward(study,priorReview.review,assisted.suggestions);
+      }catch{
+        toast('Couldn’t load the earlier review. Its saved copy is unchanged.');
+      }
       $('draftbar').hidden=false;
       replaceState(assisted.reader,saved);
     }else{
-      study=data;
+      // The release version refers to the questions. The manifest identifies the passages.
+      study={...data,version:'mh-spans-2',readers:{Ting:data.readers.Ting,Michael_T:data.readers.Michael_T}};
       choose();
     }
     $('password').value='';
@@ -134,11 +153,22 @@ function read(reader) {
   let raw;
   try {raw=localStorage.getItem(key(reader))}
   catch {storageOK=false}
-  return raw && validate(study,JSON.parse(raw));
+  if(raw){
+    const saved=validate(study,JSON.parse(raw));
+    if(saved.reader!==reader)throw Error('Wrong reader');
+    return saved;
+  }
+  let old;
+  try{old=localStorage.getItem(oldKey(reader))}catch{storageOK=false}
+  if(old){
+    const previous=validate({...study,version:'mh-spans-1'},JSON.parse(old));
+    if(previous.reader!==reader)throw Error('Wrong reader');
+    return carryForward(study,previous);
+  }
 }
 function choose() {
   $('nameError').textContent='';
-  $('names').innerHTML=['Ting','Michael_Z','Michael_T'].map(reader=>{
+  $('names').innerHTML=Object.keys(study.readers).map(reader=>{
     const name=study.readers[reader];
     let progress='';
     try{
@@ -205,16 +235,21 @@ function write(value,remember=true) {
   if(!atEnd)paint();
 }
 function draft(spans){write({status:'draft',spans})}
-function exportFile(){
+function exportFile(previous=false){
   if(!state)return;
   validate(study,state);
-  const blob=new Blob([JSON.stringify(assisted?assisted.packet(state):state)],{type:'application/json'});
+  let payload=assisted?assisted.packet(state):state;
+  if(previous){
+    payload=assisted?priorReview:validate({...study,version:'mh-spans-1'},JSON.parse(localStorage.getItem(oldKey(state.reader))));
+    if(!payload)return;
+  }
+  const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download=`MetaHarness-${assisted?"AI-assisted-":""}${state.reader}-${state.updated.slice(0,19).replaceAll(':','-')}.json`;
+  a.download=`MetaHarness-${previous?"v1-":""}${assisted?"AI-assisted-":""}${state.reader}-${state.updated.slice(0,19).replaceAll(':','-')}.json`;
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  changed=false;
+  if(!previous)changed=false;
   $('sheet').close();
   toast('Export started. Keep your file private.');
 }
@@ -233,7 +268,7 @@ $('file').onchange=async ev=>{
     let previous;
     try{previous=localStorage.getItem(key(incoming.reader))}catch{}
     const warn=previous||state?.reader===incoming.reader;
-    sheet('Import answers',`<p>${study.readers[incoming.reader]} · ${study.items.filter(i=>count(i,incoming)===5).length} of ${study.items.length} passages complete</p>
+    sheet('Import answers',`<p>${study.readers[incoming.reader]} · ${study.items.filter(i=>count(i,incoming)===tasks.length).length} of ${study.items.length} passages complete</p>
       <p>Saved ${new Date(incoming.updated).toLocaleString()}.</p>
       ${warn?'<p>This replaces the answers saved for this reader on this device. Export the current copy first if you need both.</p>':''}
       <button class="primary" data-act="replace">${warn?'Replace saved answers':'Open answers'}</button>`);
@@ -385,7 +420,7 @@ function paint(){
       t==='discourse'?'all object level':t==='paragraph'?'neither':'none';
     const source=status==='draft'?(same?'AI draft':'Edited draft'):'AI-assisted · '+statusLabels[status];
     $('origin').textContent=source+' · '+summary;
-    $('progress').textContent=total()+' / 100 reviewed';
+    $('progress').textContent=total()+' / '+items.length*tasks.length+' reviewed';
   }
   $('flag').textContent=status==='flag'?'Remove flag':'Flag question';
   $('flag').setAttribute('aria-pressed',status==='flag');
@@ -393,7 +428,7 @@ function paint(){
   const last=index()===items.length*tasks.length-1||reviewed;
   let label=spans.length?info.yes:info.none;
   if(t==='discourse'&&spans.reduce((n,s)=>n+s[1]-s[0],0)===words.length)label='All metalevel';
-  if(t==='hedge'&&last&&spans.length)label='Finish';
+  if(last&&spans.length)label='Finish';
   if(t==='paragraph'&&!spans.length&&paragraphs.length>1)label='Neither applies';
   if(assisted&&spans.length)label=last?'Finish':'Confirm';
   $('next').disabled=pending!==null;
@@ -405,7 +440,6 @@ function paint(){
     status==='flag'?'Flagged. Your marks won’t count toward agreement.':
     status==='unclear'?'Recorded as “Can’t tell”. You can still change your answer.':
     t==='paragraph'?'Select both labels if both apply.':
-    t==='nominal'?'Tap a noun to mark it. Tap again to clear the mark.':
     spans.length?'Tap a highlight to remove it.':
     matchMedia('(pointer: coarse)').matches?'Tap the first and last words. Tap twice for one word.':'Drag across a phrase or click its first and last words. Click twice for one word.';
   const cue=document.createElement('strong');
@@ -445,7 +479,6 @@ function tap(i){
   if(task()==='discourse'&&item().tokens[i].t.startsWith('$$')){
     toast('Displayed formulas already count as object level.');return;
   }
-  if(task()==='nominal'){assign(i,i);return}
   pending=i;paint();
 }
 const paper=$('paper');
@@ -456,11 +489,11 @@ paper.addEventListener('pointerdown',ev=>{
   drag={id:ev.pointerId,start:at,end:at,x:ev.clientX,y:ev.clientY,touch:ev.pointerType==='touch'};
   if(!drag.touch){
     ev.preventDefault();paper.setPointerCapture(ev.pointerId);
-    if(task()!=='nominal')shade(pending??at,at);
+    shade(pending??at,at);
   }
 });
 paper.addEventListener('pointermove',ev=>{
-  if(!drag||drag.id!==ev.pointerId||drag.touch||task()==='nominal')return;
+  if(!drag||drag.id!==ev.pointerId||drag.touch)return;
   const at=tokenAt(ev.clientX,ev.clientY);
   if(at===null||drag.end===at)return;
   drag.end=at;shade(pending??drag.start,at);
@@ -472,7 +505,7 @@ paper.addEventListener('pointerup',ev=>{
   if(d.touch&&Math.hypot(ev.clientX-d.x,ev.clientY-d.y)>12){shade(pending,pending);return}
   if(d.touch){tap(d.start);return}
   const end=tokenAt(ev.clientX,ev.clientY)??d.end;
-  if(task()!=='nominal'&&d.start!==end)assign(pending??d.start,end);
+  if(d.start!==end)assign(pending??d.start,end);
   else tap(d.start);
 });
 paper.addEventListener('keydown',ev=>{
@@ -493,9 +526,12 @@ function revert(){
 }
 
 function menu(){
+  let older=!!priorReview;
+  if(!assisted)try{older=!!localStorage.getItem(oldKey(state.reader))}catch{}
   sheet(assisted?'Michael Z. · AI-assisted review':study.readers[state.reader],`<p class="bodyText">${total()} of ${items.length*tasks.length} questions reviewed. ${storageOK?'Saved in this browser. Export before you switch devices.':'Export your answers before leaving this page.'}</p>
     ${row('export',assisted?'Export review':'Export answers','',right)}
     ${row('import',assisted?'Import review':'Import answers','',right)}
+    ${older?row('previous','Export previous review (v1)','',right):''}
     ${row('picker','Review passages','',right)}
     ${assisted?'':row('switch','Switch reader','',right)}
     ${row('lock','Lock study','',right)}`);
@@ -506,7 +542,7 @@ function picker(){
     ${items.map((it,i)=>{
       const n=count(it),flags=tasks.filter(k=>answer(it,k)?.status==='flag').length;
       const uncertain=tasks.filter(k=>answer(it,k)?.status==='unclear').length;
-      const note=[flags?flags+' flagged':'',uncertain?uncertain+' uncertain':'',n===tasks.length?'Done':n+' / 5'].filter(Boolean).join(' · ');
+      const note=[flags?flags+' flagged':'',uncertain?uncertain+' uncertain':'',n===tasks.length?'Done':n+' / '+tasks.length].filter(Boolean).join(' · ');
       return row('pick','Passage '+(i+1),i,`<small>${note}</small>`,i===pos&&!atEnd?'current':'');
     }).join('')}`);
 }
@@ -551,11 +587,11 @@ document.addEventListener('click',ev=>{
         else window.location.reload();
       }
       break;
-    case 'reader':if(privateLink)return;try{replaceState(v,read(v))}catch{$('nameError').textContent='Couldn’t open your saved answers. Your file is unchanged.'}break;
+    case 'reader':if(privateLink||!Object.hasOwn(study.readers,v))return;try{replaceState(v,read(v))}catch{$('nameError').textContent='Couldn’t open your saved answers. Your file is unchanged.'}break;
     case 'switch':if(!privateLink&&canLeave()){state=null;changed=false;choose()}break;
     case 'menu':menu();break;
     case 'help':sheet(labels[task()].name,labels[task()].help+
-      (['discourse','passive','hedge'].includes(task())?'<p>Drag across a phrase or tap its first and last words. Tap twice for a single word. Tap a highlight to remove it.</p>':'')+
+      (task()!=='paragraph'?'<p>Drag across a phrase or tap its first and last words. Tap twice for a single word. Tap a highlight to remove it.</p>':'')+
       '<p class="bodyText">Choose “Can’t tell” if you need more context. Flag a question if it doesn’t make sense for this passage.</p>');break;
     case 'picker':picker();break;
     case 'pick':pick(+v);break;
@@ -577,6 +613,7 @@ document.addEventListener('click',ev=>{
       sheet('Flag this question?',`<p>Flag this question if it doesn’t make sense for this passage. Your marks for this question won’t count toward agreement.</p>
         <button class="primary" data-act="confirmFlag">Flag and continue</button>${row('close','Cancel')}`);break;
     case 'confirmFlag':write({status:'flag',spans:selected()});advance();break;
+    case 'previous':exportFile(true);break;
     case 'export':exportFile();break;
     case 'import':$('file').click();break;
     case 'replace':

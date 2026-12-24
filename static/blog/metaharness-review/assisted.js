@@ -1,8 +1,8 @@
-import {tasks, validate} from './model.js?v=1';
+import {tasks, validate} from './model.js?v=2';
 
-const reader='Michael_Z', version='mh-assisted-1';
+const reader='Michael_Z';
 const encoder=new TextEncoder();
-const label=(manifest,kind)=>encoder.encode(`${version}/${manifest}/${reader}/${kind}`);
+
 const encode=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''));
 const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 
@@ -14,7 +14,10 @@ async function openBox(key,aad,bytes){
 }
 
 // The private link supplies a random secret in its fragment. Public names never grant access.
-export async function openReview(original,password,fragment,bytes){
+export async function openReview(original,password,fragment,bytes,legacy=false){
+  const version=legacy?'mh-assisted-1':'mh-assisted-2';
+  const fields=legacy?['discourse','paragraph','nominal','passive','hedge']:tasks;
+  const label=(manifest,kind)=>encoder.encode(`${version}/${manifest}/${reader}/${kind}`);
   if(!/^[a-f0-9]{64}$/.test(fragment)||original.version!=='mh-spans-1')throw Error('Invalid link');
   const material=await crypto.subtle.importKey('raw',encoder.encode(fragment+'\n'+password),'PBKDF2',false,['deriveKey']);
   const manifest=original.manifest;
@@ -25,12 +28,12 @@ export async function openReview(original,password,fragment,bytes){
   const study={...original,version,readers:{[reader]:original.readers[reader]}};
   function check(data){
     validate(study,data);
-    if(data.reader!==reader||study.items.some(i=>tasks.some(t=>!data.answers[i.id]?.[t])))throw Error('Incomplete draft');
+    if(data.reader!==reader||study.items.some(i=>fields.some(t=>!data.answers[i.id]?.[t])))throw Error('Incomplete draft');
     return data;
   }
   check({reader,version,manifest,updated:new Date().toISOString(),answers:suggestions});
   if(Object.values(suggestions).some(row=>Object.values(row).some(a=>a.status!=='draft')))throw Error('Expected drafts');
-  const storageKey=`mh-assisted-v1/${manifest}/${reader}`;
+  const storageKey=`mh-assisted-v${legacy?1:2}/${manifest}/${reader}`;
   const aad=label(manifest,'save');
   return {
     study,reader,suggestions,storageKey,
