@@ -5,48 +5,80 @@ const $=id=>document.getElementById(id);
 const icon=path=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="${path}"/></svg>`;
 const down=icon('m6 9 6 6 6-6'), right=icon('m9 6 6 6-6 6'), tick=icon('m4 12 5 5L20 6');
 const row=(action,label,v='',extra='',style='')=>`<button type="button" class="row ${style}" data-act="${action}" data-value="${v}">${label}${extra}</button>`;
+// Only fixed rubric text goes into the help sheet. Passage and reader data stay separate.
+const guide=(intro,topics)=>`<p>${intro}</p><div class="rubricGuide">${topics.map(([heading,body])=>
+  `<details><summary>${heading}</summary><p>${body}</p></details>`).join('')}</div>`;
 const labels={
   discourse:{
-    name:'Discourse level',short:'Metalevel',title:'Metalevel or object level?',
-    hint:'Mark the metalevel spans that guide the reader. The rest counts as object level. A sentence may contain both.',
+    name:'Discourse level',short:'Metalevel',title:'Where does the author guide the reader?',
+    hint:'Mark the cue introducing a result, or the full comment explaining the approach. The rest counts as object level.',
     none:'All object level',yes:'Confirm',
-    help:'<p>A sentence counts as metadiscourse if it announces, points, frames or recalls. For example, mark “we will show” as <b>metalevel</b> discourse.</p><p><b>Object level</b> spans give the mathematics. “Thus”, “hence” and “that is” carry the logic of the argument and count as object level. Displays count as object level.</p>'
+    help:guide('A sentence can contain both levels. Mark the part that guides the reader.', [
+      ['Introducing a claim', 'In “We show that …”, mark “We show”. Include the author, attribution or location. Stop before “that”, “how” or the mathematics. In “We proceed by applying the inversion formula”, stop after “by”.'],
+      ['Pointers and transitions', 'Include pointers to statements, equations or parts of a formula. Mark cues for an example, a special case, imprecision or the next step. In a preview of background material, include the topics promised.'],
+      ['Explaining the approach', 'Mark the full roadmap, motivation, informal picture, admission of a limitation or comparison of proofs. Include who uses which method and the conclusion of the comparison.'],
+      ['Where an explanation ends', 'Include the promised notion and reference, the picture and the conclusion that answers the original question. Leave out the technical steps between them. For an analogy, start where the interpretation begins.'],
+      ['What stays object level', 'Skip headings, notation, displays, logical connectives, citations used as evidence and numbered results used as premises. A lemma’s guarantee, a mathematical obstacle, a bound and the details of a proof stay object level, even in a preview.'],
+      ['Stating an expectation', 'Include a general judgment that a result should carry over. Stop before the precise claim. A paragraph can give intuition even when most of its words are object level.']
+    ])
   },
   paragraph:{
     name:'Paragraph function',title:'Intuition, example, both or neither?',
-    hint:'Label the whole paragraph. Select both labels if both apply.',
+    hint:'Does the paragraph explain why an idea works? Does it illustrate a point with a specific case? Select each label that applies.',
     none:'Neither',yes:'Next',
-    help:'<p>Mark the whole paragraph that gives intuition or an example. Keep both labels if both apply. If neither applies, leave both labels unselected.</p>'
+    help:guide('Judge the two questions separately for each paragraph. Select both if both apply. Leave both off for neither.', [
+      ['What gives intuition?', 'A way to see why a result is plausible or how the ideas fit. Include a comparison of approaches, an obstacle and the strategy for overcoming it, an informed prediction or an explanation of how a result improves earlier work.'],
+      ['What falls short of intuition?', 'A list of steps or justifications, a method with references, or a passing analogy after a list of prior results.'],
+      ['What counts as an example?', 'An identifiable case or construction illustrating a general point. A worked case, an illustration from another paper, a specific suggestion or a single displayed calculation showing a rule in action can count.'],
+      ['What falls short of an example?', 'The main object of study by itself, a general application, a specialization that only restates a formula, or a proof check that names an operation without showing it.']
+    ])
   },
   shorthand:{
     name:'Nonstandard shorthand',short:'Shorthand',title:'Which technical phrases would you unpack?',
     hint:'Mark the whole phrase if it hides a relation or a step. Check short names too. Skip established terms used in their usual sense and central definitions introduced earlier.',
     none:'None',yes:'Next',
-    help:'<p>What does the reader have to supply? Mark each phrase that leaves that relation or step implicit.</p>'+
-         '<div class="shorthandGuide"><details><summary>Stacked modifiers</summary><p>Would “of”, “in”, “for” or a verb show how the parts fit? “Prime order subgroups” reads more naturally as “subgroups of prime order”. A local name alone does not make a definition central.</p></details>'+
-         '<details><summary>A short name used several ways</summary><p>Look back to the first use. If “thin collar” becomes “collar width” and then “collar width estimate”, check all three. Skip a later use if dropping a modifier makes the meaning clear.</p></details>'+
-         '<details><summary>An omitted step</summary><p>Can you tell what was done and to what? A single word can hide a calculation. In “Cancellation proves the symmetry”, check both “Cancellation” and “the symmetry”. Skip an identity simply cited in the calculation.</p></details>'+
-         '<details><summary>Several names in a proof</summary><p>Read a summary or a list of requirements one phrase at a time. Check what the proof needs, which results it uses and which conditions must hold together. Skip notation and ordinary names for familiar tools.</p></details>'+
-         '<details><summary>Where to start and stop</summary><p>Keep the noun and the words that identify it. In “the stability of our signed vertex counts”, mark “signed vertex counts”. Keep a qualifier such as “on the quotient” if it tells you which maps. Leave out the surrounding claim, citation or formula.</p></details>'+
-         '<details><summary>What to leave unmarked</summary><p>Unfamiliar terminology alone is insufficient. Skip literal descriptions of symbols, sizes and positions. If you need more context, check the printed page or choose “Can’t tell”.</p></details></div>'
+    help:guide('What does the reader have to supply? Mark each phrase that leaves that relation or step implicit.', [
+      ['Stacked modifiers', 'Would “of”, “in”, “for” or a verb show how the parts fit? “Prime order subgroups” reads more naturally as “subgroups of prime order”. A local name alone does not make a definition central.'],
+      ['A short name used several ways', 'Look back to the first use. If “thin collar” becomes “collar width” and then “collar width estimate”, check all three. Skip a later use if dropping a modifier makes the meaning clear.'],
+      ['An omitted step', 'Can you tell what was done and to what? A single word can hide a calculation. In “Cancellation proves the symmetry”, check both “Cancellation” and “the symmetry”. Skip an identity simply cited in the calculation.'],
+      ['Several names in a proof', 'Read a summary or a list of requirements one phrase at a time. Check what the proof needs, which results it uses and which conditions must hold together. Skip notation and ordinary names for familiar tools.'],
+      ['Where to start and stop', 'Keep the noun and the words that identify it. In “the stability of our signed vertex counts”, mark “signed vertex counts”. Keep a qualifier such as “on the quotient” if it tells you which maps. Leave out the surrounding claim, citation or formula.'],
+      ['What to leave unmarked', 'Unfamiliar terminology alone is insufficient. Skip literal descriptions of symbols, sizes and positions. If you need more context, check the printed page or choose “Can’t tell”.']
+    ])
   },
   passive:{
     name:'Passive voice',title:'Which verb phrases are passive?',
-    hint:'Mark the auxiliary and participle together.',
+    hint:'Mark the whole verb phrase through the participle. Look for a form of “be” or “get”.',
     none:'None',yes:'Next',
-    help:'<p>Decide whether the participle is part of a passive construction or functions as an adjective.</p>'
+    help:guide('Does the participle describe an action done to the subject? Include the auxiliary and the participle.', [
+      ['Where to start and stop', 'Include modals, negatives and intervening adverbs. In “the result may not be immediately recognized”, mark “may not be immediately recognized”.'],
+      ['No auxiliary', 'In “the maps defined above”, skip “defined”. In “the maps were defined above”, mark “were defined”.'],
+      ['Action or state?', 'Skip adjectives and descriptions of a state. Count “has been known” when reporting earlier knowledge. Skip “is known” in a statement about how much is known now.']
+    ])
   },
   hedge:{
-    name:'Hedge',title:'Where does the author hedge a claim?',
-    hint:'Mark the words that qualify how certain or precise the claim is.',
-    none:'No hedges',yes:'Next',
-    help:'<p>Would removing these words make the author sound more certain or more precise? Mark “may” when it expresses uncertainty. Skip it when it grants permission.</p><p>Skip mathematical hypotheses.</p>'
+    name:'Hedges and stance',title:'Where does the author qualify a claim or express a judgment?',
+    hint:'Mark words that signal uncertainty, precision, tentative advice or an appraisal of the argument.',
+    none:'None',yes:'Next',
+    help:guide('Mark the smallest cue that carries the judgment. An author can soften a claim or emphasize it.', [
+      ['Uncertainty and advice', 'Include the subject in “we suspect” and the relative marker in “that I know of”. Mark “appear to agree” together. Include a verb attributing a conjecture to others. For advice, stop at the modal and softener. Mark “may” alone when it signals uncertainty.'],
+      ['Changing the precision', 'Mark an informal qualification or a cue replacing an earlier claim with a sharper one. Leave out the preceding conjunction. A promise to give details later only guides the reader.'],
+      ['Surprise, failure and emphasis', 'Mark a full admission of failure. Include “that” in a cue of surprise or a call for attention. Include emphatic confirmation of a prediction, a self-critical noun phrase or the phrase introducing an informal picture.'],
+      ['Contrasting approaches', 'Mark the evaluative phrase through the noun, as in “this is a fundamentally different method”. Also mark the word introducing the opposing side. Leave out possessives and citations.'],
+      ['What to skip', 'Skip factual comparisons, ordinary transitions, general comments about the literature, difficulty or usefulness, neutral preferences, hypotheses, mathematical conditions and numerical approximations. Skip “may” for permission, ability or an invitation to compare.']
+    ])
   },
   defensive:{
-    name:'Defensive writing',title:'Where does the author sound defensive?',
-    hint:'Mark any detail given disproportionate emphasis in anticipation of an objection. Even a necessary detail can count.',
+    name:'Defensive writing',title:'Does a detail get disproportionate emphasis?',
+    hint:'Mark excessive reassurance about an anticipated objection. Even a useful or necessary detail can count.',
     none:'None',yes:'Next passage',
-    help:'<p>Consider the passage as a whole. Does the author spend too much time justifying a point or keep reassuring the reader about it? If several phrases together create that impression, mark each one separately.</p><p>A brief clarification alone is not enough. A hedge qualifies certainty or precision.</p>'
+    help:guide('What objection is the author anticipating? A brief clarification alone is insufficient.', [
+      ['Which words to mark', 'Mark the clauses that directly address the worry. Look for a conspicuous restriction on where a result is used, an explicit denial or a guarantee that several requirements hold together. Mark repeated assurances separately.'],
+      ['A single sentence', 'A sentence can count if its only purpose is to reassure the reader about something immediately visible from a formula or definition.'],
+      ['A qualification in a construction', 'If a sentence describes a construction or its consequences and then rules out a worry, mark just the negative qualification.'],
+      ['A whole remark about scope', 'If repeated exclusions and extra justification give a limitation excessive emphasis, mark the full contrast from the affirmative predicate through the denials. Leave out a following example unless it also belabors the point.'],
+      ['What to skip', 'Skip routine checks, explanations of calculations, actual hypotheses, proof comparisons and negative results alone. A direct consequence of a bound or a report of available data is usually just a fact.']
+    ])
   }
 };
 const statusLabels={done:'Done',flag:'Flagged',unclear:'Can’t tell',draft:'In progress'};
@@ -314,7 +346,7 @@ function go(x) {
   const t=task(),info=labels[t],multi=t==='paragraph'&&item().paragraphs.length>1;
   $('topic').textContent=`${taskIndex+1} of ${tasks.length} · ${info.name}`;
   $('prompt').textContent=info.title;
-  $('hint').textContent=multi?'Label each paragraph separately. Leave both labels unselected if neither applies.':info.hint;
+  $('hint').textContent=multi?'For each paragraph, mark intuition if it explains how ideas fit and example if it illustrates a point with a case. Choose both or neither as needed.':info.hint;
   $('original').textContent=item().pages.length>1?'View printed pages':'View printed page';
   $('back').disabled=x===0;
   renderPassage();
