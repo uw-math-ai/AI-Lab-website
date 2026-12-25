@@ -19,10 +19,16 @@ const labels={
     help:'<p>Mark the whole paragraph that gives intuition or an example. Keep both labels if both apply. If neither applies, leave both labels unselected.</p>'
   },
   shorthand:{
-    name:'Nonstandard shorthand',short:'Shorthand',title:'Where do the modifiers stack up unnaturally?',
-    hint:'Mark the whole noun phrase. Skip established terms and central new definitions introduced earlier in the paper.',
+    name:'Nonstandard shorthand',short:'Shorthand',title:'Which technical phrases would you unpack?',
+    hint:'Mark the whole phrase if it hides a relation or a step. Check short names too. Skip established terms used in their usual sense and central definitions introduced earlier.',
     none:'None',yes:'Next',
-    help:'<p>Would the phrase read more naturally with “of”, “in” or “for” to show how its parts relate? Include the noun and its modifiers.</p><p>A local definition or a name for a lemma alone does not make a term central to the paper. If you need more context, check the printed page or choose “Can’t tell”.</p>'
+    help:'<p>What does the reader have to supply? Mark each phrase that leaves that relation or step implicit.</p>'+
+         '<div class="shorthandGuide"><details><summary>Stacked modifiers</summary><p>Would “of”, “in”, “for” or a verb show how the parts fit? “Prime order subgroups” reads more naturally as “subgroups of prime order”. A local name alone does not make a definition central.</p></details>'+
+         '<details><summary>A short name used several ways</summary><p>Look back to the first use. If “thin collar” becomes “collar width” and then “collar width estimate”, check all three. Skip a later use if dropping a modifier makes the meaning clear.</p></details>'+
+         '<details><summary>An omitted step</summary><p>Can you tell what was done and to what? A single word can hide a calculation. In “Cancellation proves the symmetry”, check both “Cancellation” and “the symmetry”. Skip an identity simply cited in the calculation.</p></details>'+
+         '<details><summary>Several names in a proof</summary><p>Read a summary or a list of requirements one phrase at a time. Check what the proof needs, which results it uses and which conditions must hold together. Skip notation and ordinary names for familiar tools.</p></details>'+
+         '<details><summary>Where to start and stop</summary><p>Keep the noun and the words that identify it. In “the stability of our signed vertex counts”, mark “signed vertex counts”. Keep a qualifier such as “on the quotient” if it tells you which maps. Leave out the surrounding claim, citation or formula.</p></details>'+
+         '<details><summary>What to leave unmarked</summary><p>Unfamiliar terminology alone is insufficient. Skip literal descriptions of symbols, sizes and positions. If you need more context, check the printed page or choose “Can’t tell”.</p></details></div>'
   },
   passive:{
     name:'Passive voice',title:'Which verb phrases are passive?',

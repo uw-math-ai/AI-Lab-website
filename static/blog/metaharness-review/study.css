@@ -119,6 +119,11 @@ dialog button.row+button.row{border-top:1px solid #eee}
 dialog button.row.current{background:var(--wash);color:var(--accent)}
 dialog .row.flag,dialog .row.unclear{color:#824209}
 dialog .primary{padding:13px;width:100%;margin:6px 0}
+.shorthandGuide{margin:0 0 16px}
+.shorthandGuide details{border-top:1px solid #e5e0e9}
+.shorthandGuide details:last-child{border-bottom:1px solid #e5e0e9}
+.shorthandGuide summary{cursor:pointer;color:var(--deep);font-weight:600;line-height:1.4;padding:12px 2px}
+.shorthandGuide details[open] p{padding:0 2px 14px}
 dialog.large{width:min(970px,98vw);max-height:94dvh;padding-inline:12px}
 #pageImage{max-width:100%;height:auto;display:block;margin:auto}
 #pageNav{display:flex;gap:8px}
